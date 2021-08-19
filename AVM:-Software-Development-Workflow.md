@@ -24,7 +24,7 @@ Setup SSH key(s) if you plan to push / pull via SSH: [https://gitlab.com/-/profi
 
 ### (b) Create your own fork
 
-Follow the Gitlab guide available here: 
+Follow the Gitlab guide available here:
 
 [https://docs.gitlab.com/ee/user/project/repository/forking_workflow.html#create-a-fork-with-the-fork-project-form](https://docs.gitlab.com/ee/user/project/repository/forking_workflow.html#create-a-fork-with-the-fork-project-form), reproduced below for convenience:
 
@@ -40,3 +40,38 @@ Enter the necessary information on the project fork page. 
 * Keep the project name and project slug 
 * Add a brief and comprehension experiment/project description 
 * Set appropriate [visibility level](https://docs.gitlab.com/ee/public_access/public_access.html)
+
+### (c) Clone your fork locally
+
+Clone the forked repository locally:
+
+* **git clone** [**https://gitlab.com/**](https://gitlab.com/)**<namespace>/avm.git**
+  * This will automatically create a remote called ‘origin’ pointing to your fork
+
+Add remote called ‘**upstream’**, pointing to the **official repository**:
+
+* **git remote add upstream** [**https://gitlab.com/AOMediaCodec/avm.git**](https://gitlab.com/AOMediaCodec/avm.git)
+
+## 2. Develop a tool / feature / bugfix in your fork
+
+In your local repository, create a feature branch
+
+* **git checkout -b <branch_name>**
+  * Make required changes following the [best practices](https://groups.aomedia.org/g/wg-codec/files/Software%20Documentation/BestPracticesforaNewPatch.pdf) and [coding style](https://aomedia.googlesource.com/aom/#coding-style).
+* **git add <file(s)>**
+* **git commit**
+
+Push changes to your fork, with the same branch name:
+
+* **git push -u origin <branch_name>**
+
+Additional changes can later be pushed to the same branch by either:
+
+* pushing new commits to the same branch _(more common)_
+  * **git add <file(s)>**
+  * **git commit**
+  * **git push**
+* Amending the previous commit _(less common)_:
+  * **git add <file(s)>**
+  * **git commit --amend**
+  * **git push --force**
