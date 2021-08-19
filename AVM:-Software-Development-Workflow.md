@@ -45,7 +45,7 @@ Enter the necessary information on the project fork page. 
 
 Clone the forked repository locally:
 
-* **git clone** [**https://gitlab.com/**](https://gitlab.com/)**<namespace>/avm.git**
+* **git clone** [**https://gitlab.com/**](https://gitlab.com/)**/avm.git**
   * This will automatically create a remote called ‘origin’ pointing to your fork
 
 Add remote called ‘**upstream’**, pointing to the **official repository**:
@@ -75,3 +75,36 @@ Additional changes can later be pushed to the same branch by either:
   * **git add <file(s)>**
   * **git commit --amend**
   * **git push --force**
+
+## 3. Create a merge request (MR) 
+
+After you are ready to merge your changes to the official repository, create a new merge request in the web page of your fork: [https://gitlab.com/](https://gitlab.com/)<namespace>/avm/
+
+Follow the Gitlab guide available here: [https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html), reproduced below for convenience.
+
+Select "Merge Requests", then "New merge request".
+
+![merge_request](uploads/947ec7d4319be5ff59a759e2576ba37e/merge_request.png)
+
+* Select appropriate “Source branch” and “Target branch”
+  * Source branch is the new experiment branch in your own fork, and
+  * Target branch is the place where the code is going to be merged to (e.g. ‘main’ branch in the official repository)
+* Click “Compare branches and continue”. You should see an entry similar to: New Merge Request → From source-branch into target-branch. An entry like this confirms your merge request’s destination.
+* Fill in the title and descriptions, keep all other settings as default, and click Submit merge request.
+* The CI/CD process will be automatically invoked for every submitted MR.
+
+ 3\.1 **Update a Merge Request**\
+\
+Reviewers / Software Coordinators may provide comments on the MR that need to be addressed before merging.
+
+If so, the MR may be updated as follows:
+
+1. Make sure to be in the correct branch.
+2. Make the necessary corrections and repeat the git add/commit/push commands described in section 2.
+3. This will automatically update the merge request: no further action is required.
+
+**Note:** If a rebase operation (git rebase) is done in step 2 a forced push may be required:
+
+* **git push origin --force**
+
+Once the MR is approved, one of the software co-ordinators will merge them.
