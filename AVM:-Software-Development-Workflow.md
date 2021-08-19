@@ -93,7 +93,7 @@ Select "Merge Requests", then "New merge request".
 * Fill in the title and descriptions, keep all other settings as default, and click Submit merge request.
 * The CI/CD process will be automatically invoked for every submitted MR.
 
-**3.1 Update a Merge Request**
+### **3.1 Update a Merge Request**
 
 Reviewers / Software Coordinators may provide comments on the MR that need to be addressed before merging.
 
@@ -108,3 +108,31 @@ If so, the MR may be updated as follows:
 * **git push origin --force**
 
 Once the MR is approved, one of the software co-ordinators will merge them.
+
+### **3.2 Collaborate on a tool / feature:**
+
+Sometimes a tool / feature may be non-trivial and may require multiple contributors. In such a scenario, a dedicated feature branch may be created for collaboration. Multiple developers can then contribute to this feature branch without affecting the functionality of the ‘main’ branch.
+
+To achieve this, create a merge request (MR) using the same process as described in section 3. However, select this feature branch as the “Target branch” (instead of ‘main’). When your MR is approved and merged, the changes are incorporated directly into the feature branch.
+
+Later, when the feature branch is ready to be merged to the official repository, a new MR can be created targeting the ‘main’ branch.
+
+## 4. Update your fork
+
+To avoid merge conflicts, you may want to update your fork:
+
+* Once your MRs have been merged to the official repository, and
+* Periodically to pull other changes from the official repository
+
+You can do that as follows:
+
+* Pull latest changes from official repository (‘upstream’) locally:
+  * **git checkout main**
+  * **git pull upstream main**
+* Push the changes to your forked repository (‘origin’):
+  * **git push origin main**
+* Prune local branches no longer on forked repository (‘origin’):
+  * **git remote prune origin** 
+* Rebase any local branches if needed
+  * **git checkout test_branch**
+  * **git rebase main**
