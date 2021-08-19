@@ -1,0 +1,1 @@
+This page details typical Git-based software development workflow for Merge Requests (MRs) related to integration of adopted tools, bug fixes, clean-ups or other software/infrastructure related changes.  Please contact software coordinators for any issues or non-typical software integration needs.
