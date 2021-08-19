@@ -78,7 +78,7 @@ Additional changes can later be pushed to the same branch by either:
 
 ## 3. Create a merge request (MR) 
 
-After you are ready to merge your changes to the official repository, create a new merge request in the web page of your fork: [https://gitlab.com/](https://gitlab.com/)<namespace>/avm/
+After you are ready to merge your changes to the official repository, create a new merge request in the web page of your fork: [https://gitlab.com/](https://gitlab.com/)/avm/
 
 Follow the Gitlab guide available here: [https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html), reproduced below for convenience.
 
@@ -93,8 +93,8 @@ Select "Merge Requests", then "New merge request".
 * Fill in the title and descriptions, keep all other settings as default, and click Submit merge request.
 * The CI/CD process will be automatically invoked for every submitted MR.
 
- 3\.1 **Update a Merge Request**\
-\
+**3.1 Update a Merge Request**
+
 Reviewers / Software Coordinators may provide comments on the MR that need to be addressed before merging.
 
 If so, the MR may be updated as follows:
