@@ -45,7 +45,7 @@ Enter the necessary information on the project fork page. 
 
 Clone the forked repository locally:
 
-* **git clone** [**https://gitlab.com/**](https://gitlab.com/)**/avm.git**
+* **git clone** [**https://gitlab.com/<namespace>/avm.git**](https://gitlab.com/%3cnamespace%3e/avm.git)
   * This will automatically create a remote called ‘origin’ pointing to your fork
 
 Add remote called ‘**upstream’**, pointing to the **official repository**:
