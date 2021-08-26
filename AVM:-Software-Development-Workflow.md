@@ -65,18 +65,12 @@ Push changes to your fork, with the same branch name:
 
 * **git push -u origin <branch_name>**
 
-Additional changes can later be pushed to the same branch by either:
-
-* pushing new commits to the same branch _(more common)_
+Additional commits can later be pushed to the same branch as follows:
   * **git add <file(s)>**
   * **git commit**
   * **git push**
-* Amending the previous commit _(less common)_:
-  * **git add <file(s)>**
-  * **git commit --amend**
-  * **git push --force**
 
-Note :- It is recommended to use git commit --amend only if it is necessary. If git commit --amend is applied on top of a pushed commit, it may be necessary to git pull and git push the merge as a new commit.
+Note that in the recommended method above, _new_ commits are created and pushed, instead _amending_ the first commit. Later, the pushed commits are by default squashed before an MR is merged.
 
 ## 3. Create a merge request (MR) 
 
