@@ -70,7 +70,7 @@ Additional commits can later be pushed to the same branch as follows:
   * **git commit**
   * **git push**
 
-Note that in the recommended method above, _new_ commits are created and pushed, instead _amending_ the first commit. Later, the pushed commits are by default squashed before an MR is merged.
+Note that in the recommended method above, _new_ commits are created and pushed. Later, the pushed commits are by default squashed before an MR is merged.
 
 ## 3. Create a merge request (MR) 
 
