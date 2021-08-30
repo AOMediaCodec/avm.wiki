@@ -14,19 +14,19 @@ Specifically, the project will use the [project forking workflow](https://docs.g
 
 ### (a) Gitlab registration and software repository 
 
-A Gitlab account can be registered @ [https://gitlab.com/users/sign_up](https://gitlab.com/users/sign_up). It is recommended to register using your company email address to aid in quick verification. 
+A Gitlab account can be registered @ <https://gitlab.com/users/sign_up>. It is recommended to register using your company email address to aid in quick verification. 
 
-The official project repository is located at @[ ](https://gitlab.com/AOMediaCodec/libaom-avnext)[https://gitlab.com/AOMediaCodec/avm](https://gitlab.com/AOMediaCodec/avm).
+The official project repository is located at @[ ](https://gitlab.com/AOMediaCodec/libaom-avnext)<https://gitlab.com/AOMediaCodec/avm>.
 
-The repository has open read access for every user and restricted access to make software changes or raise merge requests. For questions related to repository access and/or  permission levels please contact the software coordinators or codec working group chairs.
+The repository has open read access for every user and restricted access to make software changes or raise merge requests. For questions related to repository access and/or  [permission levels](https://docs.gitlab.com/ee/user/permissions.html) please contact the software coordinators or codec working group chairs.
 
-Setup SSH key(s) if you plan to push / pull via SSH: [https://gitlab.com/-/profile/keys](https://gitlab.com/-/profile/keys) 
+Setup SSH key(s) if you plan to push / pull via SSH: <https://gitlab.com/-/profile/keys> 
 
 ### (b) Create your own fork
 
 Follow the Gitlab guide available here:
 
-[https://docs.gitlab.com/ee/user/project/repository/forking_workflow.html#create-a-fork-with-the-fork-project-form](https://docs.gitlab.com/ee/user/project/repository/forking_workflow.html#create-a-fork-with-the-fork-project-form), reproduced below for convenience:
+<https://docs.gitlab.com/ee/user/project/repository/forking_workflow.html#create-a-fork-with-the-fork-project-form>, reproduced below for convenience:
 
 Fork the repository using the “Fork” option in the top-right button (screenshot below). A “fork” is just an independent copy of a repository that you can develop on without affecting the official repository.
 
@@ -45,7 +45,7 @@ Enter the necessary information on the project fork page. 
 
 Clone the forked repository locally:
 
-* **git clone** [**https://gitlab.com/\<namespace\>/avm.git**](https://gitlab.com/%3cnamespace%3e/avm.git)
+* **git clone** [**https://gitlab.com/<namespace>/avm.git**](https://gitlab.com/%3cnamespace%3e/avm.git)
   * This will automatically create a remote called ‘origin’ pointing to your fork
 
 Add remote called ‘**upstream’**, pointing to the **official repository**:
@@ -66,17 +66,18 @@ Push changes to your fork, with the same branch name:
 * **git push -u origin <branch_name>**
 
 Additional commits can later be pushed to the same branch as follows:
-  * **git add <file(s)>**
-  * **git commit**
-  * **git push**
+
+* **git add <file(s)>**
+* **git commit**
+* **git push**
 
 Note that in the recommended method above, _new_ commits are created and pushed. Later, the pushed commits are by default squashed before an MR is merged.
 
 ## 3. Create a merge request (MR) 
 
-After you are ready to merge your changes to the official repository, create a new merge request in the web page of your fork: [https://gitlab.com/\<namespace\>/avm.git](https://gitlab.com/%3cnamespace%3e/avm.git)
+After you are ready to merge your changes to the official repository, create a new merge request in the web page of your fork: [https://gitlab.com/<namespace>/avm.git](https://gitlab.com/%3cnamespace%3e/avm.git)
 
-Follow the Gitlab guide available here: [https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html), reproduced below for convenience.
+Follow the Gitlab guide available here: <https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html>, reproduced below for convenience.
 
 Select "Merge Requests", then "New merge request".
 
