@@ -45,7 +45,7 @@ Enter the necessary information on the project fork page. 
 
 Clone the forked repository locally:
 
-* **git clone** [**https://gitlab.com/<namespace>/avm.git**](https://gitlab.com/%3cnamespace%3e/avm.git)
+* **git clone** [**https://gitlab.com/\[namespace\]/avm.git**](https://gitlab.com/%3cnamespace%3e/avm.git)
   * This will automatically create a remote called ‘origin’ pointing to your fork
 
 Add remote called ‘**upstream’**, pointing to the **official repository**:
@@ -75,7 +75,7 @@ Note that in the recommended method above, _new_ commits are created and pushed.
 
 ## 3. Create a merge request (MR) 
 
-After you are ready to merge your changes to the official repository, create a new merge request in the web page of your fork: [https://gitlab.com/<namespace>/avm.git](https://gitlab.com/%3cnamespace%3e/avm.git)
+After you are ready to merge your changes to the official repository, create a new merge request in the web page of your fork: [https://gitlab.com//avm.git](https://gitlab.com/%3cnamespace%3e/avm.git)
 
 Follow the Gitlab guide available here: <https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html>, reproduced below for convenience.
 
