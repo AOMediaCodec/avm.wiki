@@ -75,7 +75,7 @@ Note that in the recommended method above, _new_ commits are created and pushed.
 
 ## 3. Create a merge request (MR) 
 
-After you are ready to merge your changes to the official repository, create a new merge request in the web page of your fork: [https://gitlab.com/<namespace>/avm.git](https://gitlab.com/%3cnamespace%3e/avm.git)
+After you are ready to merge your changes to the official repository, create a new merge request in the web page of your fork: [https://gitlab.com//avm.git](https://gitlab.com/%3cnamespace%3e/avm.git)
 
 Follow the Gitlab guide available here: <https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html>, reproduced below for convenience.
 
@@ -88,8 +88,7 @@ Select "Merge Requests", then "New merge request".
   * Target branch is the place where the code is going to be merged to (e.g. ‘main’ branch in the official repository)
 * Click “Compare branches and continue”. You should see an entry similar to: New Merge Request → From source-branch into target-branch. An entry like this confirms your merge request’s destination.
 * Fill in the title and descriptions, keep all other settings as default, and click Submit merge request.
-* Make sure "Contribution" is enabled, so members and software co-ordinators can push to the target branch if required.
-![image](uploads/a4a38c5e59e463364ea11c3413e1750d/image.png)
+* Make sure "Contribution" is enabled, so members and software co-ordinators can push to the target branch if required. ![image](uploads/a4a38c5e59e463364ea11c3413e1750d/image.png)
 * The CI/CD process will be automatically invoked for every submitted MR.
 
 ### **3.1 Update a Merge Request**
@@ -98,12 +97,10 @@ Reviewers / Software Coordinators may provide comments on the MR that need to be
 
 If so, the MR may be updated as follows:
 
-1. Click "Check out branch" option in a MR,
-![Screenshot_2021-09-01_at_9.25.26_PM](uploads/dd88fadb488e9565121ae0fef3b3c34d/Screenshot_2021-09-01_at_9.25.26_PM.png)
-2. Follow on-screen instructions to fetch repository locally
-![image](uploads/a47f3012a979e492a02b18fe54fd70ac/image.png)
+1. Click "Check out branch" option in a MR, ![Screenshot_2021-09-01_at_9.25.26_PM](uploads/dd88fadb488e9565121ae0fef3b3c34d/Screenshot_2021-09-01_at_9.25.26_PM.png)
+2. Follow on-screen instructions to fetch repository locally ![image](uploads/a47f3012a979e492a02b18fe54fd70ac/image.png)
 3. Make the necessary corrections and repeat the git add/commit/push commands described in section 2.
-3. This will automatically update the merge request: no further action is required.
+4. This will automatically update the merge request: no further action is required.
 
 **Note:** If a rebase operation (git rebase) is done in step 2 a forced push may be required:
 
@@ -138,3 +135,5 @@ You can do that as follows:
 * Rebase any local branches if needed
   * **git checkout test_branch**
   * **git rebase main**
+* Pull tagged revision to your fork repository
+  * **<span dir="">git fetch -t upstream</span>**
