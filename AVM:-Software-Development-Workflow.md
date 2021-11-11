@@ -57,7 +57,7 @@ Add remote called ‘**upstream’**, pointing to the **official repository**:
 In your local repository, create a feature branch
 
 * **git checkout -b <branch_name>**
-  * Make required changes following the [best practices](https://groups.aomedia.org/g/wg-codec/files/Software%20Documentation/BestPracticesforaNewPatch.pdf) and [coding style](https://aomedia.googlesource.com/aom/#coding-style).
+  * Make required changes following the [best practices](https://groups.aomedia.org/g/wg-codec/files/Software%20Documentation/BestPracticesforaNewPatch.pdf) and [coding style](https://gitlab.com/AOMediaCodec/avm/-/blob/main/README.md#coding-style).
 * **git add <file(s)>**
 * **git commit**
 
