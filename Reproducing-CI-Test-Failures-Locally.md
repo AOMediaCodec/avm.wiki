@@ -21,7 +21,6 @@ The following tools are required.
 - cmakelang
 - clang-12, clang-tools-12, clang-format-12
 - gcc-11, g++-11
-- ninja-build
 
 # Check Stage 
 
@@ -79,7 +78,7 @@ Testdata is downloaded as follows, and used in later stages for unit tests and e
 
 ```
 export LIBAOM_TEST_DATA_PATH=/your/path/here
-cmake -B aom_testdata -GNinja
+cmake -B aom_testdata
 cmake --build aom_testdata --target testdata
 ```
 
@@ -111,14 +110,14 @@ EXTRA_CMAKE_FLAGS="-DAOM_TARGET_CPU=generic"
 
 (2) Compile as follows:
 ```
-cmake -B aom_build -S . -GNinja -DCMAKE_BUILD_TYPE=Release $CMAKE_FLAGS $EXTRA_CMAKE_FLAGS
+cmake -B aom_build -S . -DCMAKE_BUILD_TYPE=Release $CMAKE_FLAGS $EXTRA_CMAKE_FLAGS
 cmake --build aom_build -j 2
 cmake --build aom_build --target dist
 ```
 
 ## Build Documentation
 ```
-cmake -B aom_docs_build -GNinja -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
+cmake -B aom_docs_build -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
 cmake --build aom_docs_build --target docs
 ```
 
@@ -147,7 +146,7 @@ CMAKE_FLAGS="$CMAKE_FLAGS -DSANITIZE=${AOM_SANITIZER_TYPE}"
 CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_C_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
 CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_CXX_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
 
-cmake -B "aom_build/$AOM_SANITIZER_TYPE" -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo $CMAKE_FLAGS
+cmake -B "aom_build/$AOM_SANITIZER_TYPE" -DCMAKE_BUILD_TYPE=RelWithDebInfo $CMAKE_FLAGS
 cmake --build "aom_build/$AOM_SANITIZER_TYPE" --target test_libaom
 ```
 
@@ -274,6 +273,6 @@ export ANALYZER_MODE=shallow # OR export ANALYZER_MODE=deep
 export PATH="/usr/lib/llvm-12/bin:${PATH}"`
 mkdir output-${ANALYZER_MODE}
 scan_build() { scan-build --exclude third_party -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $* }
-scan_build cmake -B aom_build -GNinja -DCMAKE_BUILD_TYPE=Debug
+scan_build cmake -B aom_build -DCMAKE_BUILD_TYPE=Debug
 scan_build --status-bugs cmake --build aom_build
 ```
