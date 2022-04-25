@@ -218,39 +218,46 @@ for t in $(../test/examples.sh --list-tests); do
 ```
 
 ## Encoding Comparison
-This script compares MD5 of the encoded results between Previous Encode, and Current Encode, to ensure that an MR doesn't unintentionally change the encoding output.
-If there is a `STATS_CHANGED` keyword in the commit message, then the script will assume that encoding output change is intentional, and will exit gracefully.
+This stage compares MD5 of the encoded results between:
+* Previous Encode (base commit of the MR) and
+* Current Encode (last commit of the current MR)
 
-See the sub-sections below for details on current and previous encode runs.
+to ensure that an MR doesn't unintentionally change the encoding output.
 
-### Current Encode Run
-This stage encodes `Vertical_Bayshore_270x480_2997.y4m` clip is used, you can download them with the following commands,
-- `curl -s -S -f -O https://gitlab.com/AOMediaCodec/aom-testing/-/raw/master/test-files/Vertical_Bayshore_270x480_2997.xz`
-- `unxz Vertical_Bayshore_270x480_2997.y4m`
+If there is a `STATS_CHANGED` keyword in any of the commit messages of the MR, then the script will assume that encoding output change is intentional, and will exit gracefully.
 
-Encoding presets used at various stages
-- *All-Intra* `${AOMENC} --debug --cpu-used=0 --passes=1 --end-usage=q --qp=128 --kf-min-dist=0 --kf-max-dist=0 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --enable-keyframe-filtering=0 --psnr --obu --limit=30 -o "${all-intra}.obu" Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "${all-intra}.psnr.log"`
-- *Random-Access* `${AOMENC} --debug --cpu-used=0 --passes=1 --lag-in-frames=19 --auto-alt-ref=1 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=65 --kf-max-dist=65 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=128 --enable-keyframe-filtering=0 --obu --limit=30 -o random-access.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "random-access.psnr.log"`
-- *Low-Delay* `${AOMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=9999 --kf-max-dist=9999 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=128 --subgop-config-str=ld --enable-keyframe-filtering=0 --obu --limit=${AOMENC_LIMIT} -o low-delay.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee low-delay.psnr.log"`
+The previous and current encodes are performed on the clip `Vertical_Bayshore_270x480_2997.y4m`, which can be downloaded as below:
+```
+curl -s -S -f -O https://gitlab.com/AOMediaCodec/aom-testing/-/raw/master/test-files/Vertical_Bayshore_270x480_2997.xz
+unxz Vertical_Bayshore_270x480_2997.y4m
+```
 
-All of the encoded stage output's MD5 is buffered and stored.
+The clip is encoded in 3 configurations as noted below:
 
-### Previous Encode Run
-At this stage, another encodes for all the 3 preset is done with the upstream. Along with storing the MD5 for each encodes
+**1. All-Intra:** 
+```
+${AOMENC} --debug --cpu-used=0 --passes=1 --end-usage=q --qp=128 --kf-min-dist=0 --kf-max-dist=0 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --enable-keyframe-filtering=0 --psnr --obu --limit=30 -o "${all-intra}.obu" Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "${all-intra}.psnr.log"
+```
 
-## Static Analyzer 
-Static analysis is performed using the `scan-build` tool from LLVM . There analysis is performed in two modes: 
-- shallow
-- deep
+**2. Random-Access:**
+```
+${AOMENC} --debug --cpu-used=0 --passes=1 --lag-in-frames=19 --auto-alt-ref=1 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=65 --kf-max-dist=65 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=128 --enable-keyframe-filtering=0 --obu --limit=30 -o random-access.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "random-access.psnr.log"
+```
 
-This is a multi-step process, 
-- Set the Analyzer mode to shallow/deep
-    - `export ANALYZER_MODE=shallow` or 
-    - `export ANALYZER_MODE=deep`
-- Set the Path to LLVM to use `scan-build`
-    - export PATH="/usr/lib/llvm-12/bin:${PATH}"`
-- `mkdir output-${ANALYZER_MODE}`
-- Export the below function which will be used for further commands,
-    - `scan_build() { scan-build --exclude third_party -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $* }`
-- `scan_build cmake -B aom_build -GNinja -DCMAKE_BUILD_TYPE=Debug`
-- `scan_build --status-bugs cmake --build aom_build`
+**3. Low-Delay:**
+```
+${AOMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=9999 --kf-max-dist=9999 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=128 --subgop-config-str=ld --enable-keyframe-filtering=0 --obu --limit=${AOMENC_LIMIT} -o low-delay.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee low-delay.psnr.log"
+```
+
+
+## Static Analysis
+Static analysis is performed using the `scan-build` tool from LLVM , in `shallow` and `deep` modes, as follows:
+
+```
+export ANALYZER_MODE=shallow # OR export ANALYZER_MODE=deep
+export PATH="/usr/lib/llvm-12/bin:${PATH}"`
+mkdir output-${ANALYZER_MODE}
+scan_build() { scan-build --exclude third_party -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $* }
+scan_build cmake -B aom_build -GNinja -DCMAKE_BUILD_TYPE=Debug
+scan_build --status-bugs cmake --build aom_build
+```
