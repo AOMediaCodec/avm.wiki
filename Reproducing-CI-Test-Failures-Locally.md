@@ -5,8 +5,9 @@ Author(s): Vibhoothi, Urvang Joshi, Krishna Rapaka, Leo Zhao
 [TOC]
 
 # Introduction
-This wiki page explains how to reproduce failures seen on [Gitlab CI](https://gitlab.com/AOMediaCodec/avm/-/pipelines) locally.
-Note that [gitlab-ci.yml](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.gitlab-ci.yml) is the source of truth.
+This wiki page explains how to reproduce failures seen on [AVM Gitlab CI](https://gitlab.com/AOMediaCodec/avm/-/pipelines) locally.
+
+Note that this wiki is intended as a guide, but [.gitlab-ci.yml](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.gitlab-ci.yml) should always be considered the source of truth.
 
 # Prerequisites
 The following tools are required.
@@ -19,21 +20,19 @@ The following tools are required.
 - python
 - cmakelang
 - clang-12, clang-tools-12, clang-format-12
-- gcc 11, g++ 11
+- gcc-11, g++-11
 - ninja-build
 
 # Check Stage 
 
 ### Style check
 
-This script checks code style of files included in an MR using `clang-format` and `cmake-format`.
-Specifically, AVM uses
-- `clang-format`: `12.0.0`
-- `cmake-format`: `0.6.13`
+This script checks the code style of files included in an MR using `clang-format` and `cmake-format`.
+Specifically, CI uses the versions noted in [.clang-format](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.clang-format) and [.cmake-format.py](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.cmake-format.py)
 
-Ideally, you should _automate the code-formatting_ using a [pre-commit workflow](https://gitlab.com/AOMediaCodec/avm/-/blob/main/README.md#coding-style).
+Ideally, you should **automate the code-formatting** using a [pre-commit workflow](https://gitlab.com/AOMediaCodec/avm/-/blob/main/README.md#coding-style).
 
-But, if you need to format code manually, you can use the script below:
+But, if you _need_ to format code **manually**, you can use the script below:
 
 ```
 #!/usr/bin/bash
@@ -90,32 +89,6 @@ This will take sometime depending on your internet connection.
 
 # Build Stage
 
-## CMAKE_FLAGS used in various configurations
-Common: Flags to be used in all configurations below,
-    ` -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0`
-
-Additional flags for specific targets builds are,
-- shared: `-DBUILD_SHARED_LIBS=1`
-- no-rtcd: `-DCONFIG_RUNTIME_CPU_DETECT=0`
-- rtcd: `-DCONFIG_RUNTIME_CPU_DETECT=1`
-- encode-only:  `-DCONFIG_AV1_DECODER=0`
-- decode-only: `-DCONFIG_AV1_ENCODER=0`
-- no-thread: `-DCONFIG_MULTITHREAD=0`
-- no-webm: `-DCONFIG_WEBM_IO=0`
-- inspection-accounting: `-DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1`
-- nasm: `-DENABLE_NASM=1`
-- no-examples: `-DENABLE_EXAMPLES=0`
-
-For building the encoder depending on the target we might require additional flags apart from the ones specified above. These flags combined with targets will be called `$CMAKE_FLAGS` from now.
-
-Furthermore, depending on the target there are additional CMAKE Flags to be used they are, these will be referred as `EXTRA_CMAKE_FLAGS` from now, 
-- generic: `-DAOM_TARGET_CPU=generic`
-- x86-linux-gcc: `-DCMAKE_TOOLCHAIN_FILE=build/cmake/toolchains/x86-linux.cmake`
-- x86-mingw-gcc: `-DCMAKE_TOOLCHAIN_FILE=build/cmake/toolchains/x86-mingw-gcc.cmake`
-- x86_64-mingw-gcc: `-DCMAKE_TOOLCHAIN_FILE=build/cmake/toolchains/x86-mingw-gcc.cmake`
-- aarch64-linux-gcc: `-DCMAKE_TOOLCHAIN_FILE=build/cmake/toolchains/arm64-linux-gcc.cmake`
-- ppc-linux-gcc: `-DCMAKE_TOOLCHAIN_FILE=build/cmake/toolchains/ppc-linux-gcc.cmake`
-
 ## Build AVM in Various Configurations
 
 CI tests AVM codebase compilation in a number of different configurations.
@@ -131,6 +104,9 @@ Extra CMake Flags: -DAOM_TARGET_CPU=generic
 ```
 In that case, we set:
 ```
+CMAKE_FLAGS="-DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1"
+EXTRA_CMAKE_FLAGS="-DAOM_TARGET_CPU=generic"
+
 ```
 
 (2) Compile as follows:
