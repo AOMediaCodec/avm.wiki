@@ -116,105 +116,145 @@ Furthermore, depending on the target there are additional CMAKE Flags to be used
 - aarch64-linux-gcc: `-DCMAKE_TOOLCHAIN_FILE=build/cmake/toolchains/arm64-linux-gcc.cmake`
 - ppc-linux-gcc: `-DCMAKE_TOOLCHAIN_FILE=build/cmake/toolchains/ppc-linux-gcc.cmake`
 
-## *Building AVM*
+## Build AVM in Various Configurations
+
+CI tests AVM codebase compilation in a number of different configurations.
+
+To reproduce a particular compilation locally:
+
+(1) Note the `CMake Flags` and `Extra CMake Flags` in the log of a particular job. Then set environment variables `CMAKE_FLAGS` and `EXTRA_CMAKE_FLAGS` accordingly.
+
+For example, a log may have:
+```
+CMake Flags:       -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1
+Extra CMake Flags: -DAOM_TARGET_CPU=generic
+```
+In that case, we set:
+```
+```
+
+(2) Compile as follows:
 ```
 cmake -B aom_build -S . -GNinja -DCMAKE_BUILD_TYPE=Release $CMAKE_FLAGS $EXTRA_CMAKE_FLAGS
 cmake --build aom_build -j 2
 cmake --build aom_build --target dist
 ```
 
-## *Building Documentation*
+## Build Documentation
 ```
 cmake -B aom_docs_build -GNinja -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
 cmake --build aom_docs_build --target docs
 ```
 
-## *Building Examples*
+## Build Examples
 ```
 cmake -B aom_example_build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0
 cmake --build aom_example_build
 ```
 
-## *Building Sanitizers*
-In AVM CI, we currently have 4 types of sanitizers: 
+## Build Unit Tests with Sanitizers
+In AVM CI, build stage uses 5 types of sanitizers: 
 - `address` 
 - `undefined` 
 - `integer` 
 - `thread`
 
-Please set the desired sanitizer in current environment to `AOM_SANITIZER_TYPE` variable,
+Build AVM using desired sanitizer as follows:
 
-- Explicitly set clang version: 
-    - `export PATH="/usr/lib/llvm-12.0/bin:${PATH}`
-- Set `SANITIZER_BLACKLIST_FLAG` to point to current sanitizer ignore file. 
-    - Navigate to avm_root folder,
-        -  `cd ${avm_root}`
-    - `SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=.gitlab/SanitizerIgnores.txt"`
-- Set CMAKE flags and configure 
-    - `CMAKE_FLAGS="$CMAKE_FLAGS -DSANITIZE=${AOM_SANITIZER_TYPE}"`
-    - `CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_C_FLAGS=${SANITIZER_BLACKLIST_FLAG}"`
-    - `CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_CXX_FLAGS=${SANITIZER_BLACKLIST_FLAG}"`
-    - `cmake -B "aom_build/$AOM_SANITIZER_TYPE" -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo $CMAKE_FLAGS`
-- `cmake --build "aom_build/$AOM_SANITIZER_TYPE" --target test_libaom`
+```
+AOM_SANITIZER_TYPE=<one_of_the_types_above>
+export PATH="/usr/lib/llvm-12.0/bin:${PATH}"
+SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=${PWD}/.gitlab/SanitizerIgnores.txt"
+
+CMAKE_FLAGS="-DENABLE_CCACHE=1 -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DENABLE_EXAMPLES=0"
+CMAKE_FLAGS="$CMAKE_FLAGS -DSANITIZE=${AOM_SANITIZER_TYPE}"
+CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_C_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
+CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_CXX_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
+
+cmake -B "aom_build/$AOM_SANITIZER_TYPE" -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo $CMAKE_FLAGS
+cmake --build "aom_build/$AOM_SANITIZER_TYPE" --target test_libaom
+```
 
 # Test Stage
 
-## Unit Tests with Sanitizers
+## Run Unit Tests with Sanitizers
 These tests run unit tests under different sanitizers, to check for any issues.
 
-First, set these common environment variables: 
-- `export LIBAOM_TEST_DATA_PATH=/your/path/here`
-- `SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fatal=1:allocator_may_return_null=1`
-- `PATH="/usr/lib/llvm-12.0/bin:${PATH}"`
-- `filter="-*Large*:*MD5Test*:*TestVectorTest*:*InvalidFile*:*ExternalFrameBuffer*"`
+(1) Build using desired sanitizer as described in [Build Unit Tests with Sanitizers](#build-unit-tests-with-sanitizers)
 
-Next, depending on the sanitizer you want to run, set these additional environment variables:
-- address,
-    - `SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:detect_stack_use_after_return=1"`
-    - `SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:max_uar_stack_size_log=17"` 
-    - `export ASAN_OPTIONS="${SANITIZER_OPTIONS}"`
-- memory:
-    - `export MSAN_OPTIONS="${SANITIZER_OPTIONS}"`
-- thread:
-    - `TSAN_OPTIONS="handle_sigfpe=1"`
-    - `TSAN_OPTIONS="$TSAN_OPTIONS handle_segv=1"`
-    - `TSAN_OPTIONS="$TSAN_OPTIONS handle_abort=1"`
-    - `export TSAN_OPTIONS`
-    - `filter="*Thread*:${filter}"`
-- undefined:
-    - `SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:print_stacktrace=1:suppressions=.gitlab/UBSan.supp"`
-    - `export UBSAN_OPTIONS="${SANITIZER_OPTIONS}`
+(2) Set some environment variables, common to all sanitizers: 
 
+```
+export LIBAOM_TEST_DATA_PATH=/your/path/here
+SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fatal=1:allocator_may_return_null=1
+export PATH="/usr/lib/llvm-12.0/bin:${PATH}"
+filter="-*Large*:*MD5Test*:*TestVectorTest*:*InvalidFile*:*ExternalFrameBuffer*"
+```
 
-Finally, run the unit tests under sanitizer as follows:
-> `./aom_build/${AOM_SANITIZER_TYPE}/test_libaom --gtest_filter="${filter}" 2> >(tee sanitizer.log >&2)`
+(3) Set additional environment variables, depending on the desired sanitizer:
+- **address sanitizer:**
+```
+SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:detect_stack_use_after_return=1"
+SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:max_uar_stack_size_log=17"
+export ASAN_OPTIONS="${SANITIZER_OPTIONS}"
+```
 
-The errors/warnings will be found in the santizer.log, can use the below command to see them,
-> `grep -q "\(ERROR\|WARNING\): \(Address\|Thread\|Memory\|Leak\)Sanitizer:" sanitizer.log`
+- **memory sanitizer:**
+```
+export MSAN_OPTIONS="${SANITIZER_OPTIONS}"`
+```
 
-For UBSan output use the command below,
-> `grep -q ":[[:digit:]]\+:[[:digit:]]\+: runtime error:" sanitizer.log`
+- **thread sanitizer:**
+```
+TSAN_OPTIONS="handle_sigfpe=1"
+TSAN_OPTIONS="$TSAN_OPTIONS handle_segv=1"
+TSAN_OPTIONS="$TSAN_OPTIONS handle_abort=1"
+export $TSAN_OPTIONS
+filter="*Thread*:${filter}"
+```
 
+- **undefined/integer sanitizer:**
+```
+SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:print_stacktrace=1"
+SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:report_error_type=1"
+SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:suppressions=.gitlab/UBSan.supp"
+export UBSAN_OPTIONS="${SANITIZER_OPTIONS}"
+```
+
+(4) Finally, run the unit tests under sanitizer as follows:
+```
+./aom_build/${AOM_SANITIZER_TYPE}/test_libaom --gtest_filter="${filter}" 2> >(tee sanitizer.log >&2)
+```
+
+The errors/warnings can be found in the `santizer.log` file.
 
 ## Example Tests
-For this testing, both [Test Data](#Test-Data) and [Example Build](#Building-Examples).
-- `cd aom_example_build`
-- Export Test-data path 
-    - `export LIBAOM_TEST_DATA_PATH=/your/path/here`
-- Run the below script to have the tests locally,
-```shell=
+Unlike unit tests, this stage tests binaries (like `aomenc`, `aomdec` etc) directly with different command-line options.
+
+To reproduce:
+
+(1) Get testdata as described in [Download Test Data](#download-test-data) section.
+
+(2) Build examples as described in [Build Examples](#build-examples) section.
+
+(3) Run the tests as follows:
+
+```
+cd aom_example_build`
+export LIBAOM_TEST_DATA_PATH=/your/path/here
+
 for t in $(../test/examples.sh --list-tests); do
-        sh ../test/examples.sh \
+  sh ../test/examples.sh \
           --bin-path examples \
           --verbose \
           --show-program-output \
           --filter "\b$t\b"
-        # Only the last return value counts. Need to break early.
-        if [ $? -ne 0 ]; then
-          echo "Failure running '${t}' example test, see log above for details!"
-          exit 1
-        fi
-      done
+  # Only the last return value counts. Need to break early.
+  if [ $? -ne 0 ]; then
+    echo "Failure running '${t}' example test, see log above for details!"
+    exit 1
+  fi
+done
 ```
 
 ## Encoding Comparison
