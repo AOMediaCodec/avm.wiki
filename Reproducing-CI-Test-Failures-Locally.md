@@ -5,7 +5,8 @@ Author(s): Vibhoothi, Urvang Joshi, Krishna Rapaka, Leo Zhao
 [TOC]
 
 # Introduction
-This wiki page explains how to reproduce failures seen on Gitlab CI locally.
+This wiki page explains how to reproduce failures seen on [Gitlab CI](https://gitlab.com/AOMediaCodec/avm/-/pipelines) locally.
+Note that [gitlab-ci.yml](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.gitlab-ci.yml) is the source of truth.
 
 # Prerequisites
 The following tools are required.
@@ -116,20 +117,26 @@ Furthermore, depending on the target there are additional CMAKE Flags to be used
 - ppc-linux-gcc: `-DCMAKE_TOOLCHAIN_FILE=build/cmake/toolchains/ppc-linux-gcc.cmake`
 
 ## *Building AVM*
-1. `cmake -B aom_build -S . -GNinja -DCMAKE_BUILD_TYPE=Release $CMAKE_FLAGS $EXTRA_CMAKE_FLAGS`
-2. `cmake --build aom_build -j 2`
-3. `cmake --build aom_build --target dist`
+```
+cmake -B aom_build -S . -GNinja -DCMAKE_BUILD_TYPE=Release $CMAKE_FLAGS $EXTRA_CMAKE_FLAGS
+cmake --build aom_build -j 2
+cmake --build aom_build --target dist
+```
 
 ## *Building Documentation*
-1. `cmake -B aom_docs_build -GNinja -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug`
-2. `cmake --build aom_docs_build --target docs`
+```
+cmake -B aom_docs_build -GNinja -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
+cmake --build aom_docs_build --target docs
+```
 
 ## *Building Examples*
-1. `cmake -B aom_example_build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0`
-2. `cmake --build aom_example_build`
+```
+cmake -B aom_example_build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0
+cmake --build aom_example_build
+```
 
-## *Building Sanitzers*
-In AVM CI, we currently have 4 types of sanitizers, ie. 
+## *Building Sanitizers*
+In AVM CI, we currently have 4 types of sanitizers: 
 - `address` 
 - `undefined` 
 - `integer` 
@@ -137,8 +144,7 @@ In AVM CI, we currently have 4 types of sanitizers, ie.
 
 Please set the desired sanitizer in current environment to `AOM_SANITIZER_TYPE` variable,
 
-For building the santizers, make sure `clang-6.0` is installed in your development environment. As current CI uses [them](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.gitlab-ci.yml#L444) for building and testing,
-- Explictly set clang-6 for this current session: 
+- Explicitly set clang version: 
     - `export PATH="/usr/lib/llvm-12.0/bin:${PATH}`
 - Set `SANITIZER_BLACKLIST_FLAG` to point to current sanitizer ignore file. 
     - Navigate to avm_root folder,
@@ -151,12 +157,46 @@ For building the santizers, make sure `clang-6.0` is installed in your developme
     - `cmake -B "aom_build/$AOM_SANITIZER_TYPE" -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo $CMAKE_FLAGS`
 - `cmake --build "aom_build/$AOM_SANITIZER_TYPE" --target test_libaom`
 
-## Previous Encode Build
-This is a simple stage where the CI checks out to Commit hash before the MR ie. upstream, and builds encoder alone for a single target which is reused for doing couple of tests and comparisions.
-
 # Test Stage
 
-## Example Test 
+## Unit Tests with Sanitizers
+These tests run unit tests under different sanitizers, to check for any issues.
+
+First, set these common environment variables: 
+- `export LIBAOM_TEST_DATA_PATH=/your/path/here`
+- `SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fatal=1:allocator_may_return_null=1`
+- `PATH="/usr/lib/llvm-12.0/bin:${PATH}"`
+- `filter="-*Large*:*MD5Test*:*TestVectorTest*:*InvalidFile*:*ExternalFrameBuffer*"`
+
+Next, depending on the sanitizer you want to run, set these additional environment variables:
+- address,
+    - `SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:detect_stack_use_after_return=1"`
+    - `SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:max_uar_stack_size_log=17"` 
+    - `export ASAN_OPTIONS="${SANITIZER_OPTIONS}"`
+- memory:
+    - `export MSAN_OPTIONS="${SANITIZER_OPTIONS}"`
+- thread:
+    - `TSAN_OPTIONS="handle_sigfpe=1"`
+    - `TSAN_OPTIONS="$TSAN_OPTIONS handle_segv=1"`
+    - `TSAN_OPTIONS="$TSAN_OPTIONS handle_abort=1"`
+    - `export TSAN_OPTIONS`
+    - `filter="*Thread*:${filter}"`
+- undefined:
+    - `SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:print_stacktrace=1:suppressions=.gitlab/UBSan.supp"`
+    - `export UBSAN_OPTIONS="${SANITIZER_OPTIONS}`
+
+
+Finally, run the unit tests under sanitizer as follows:
+> `./aom_build/${AOM_SANITIZER_TYPE}/test_libaom --gtest_filter="${filter}" 2> >(tee sanitizer.log >&2)`
+
+The errors/warnings will be found in the santizer.log, can use the below command to see them,
+> `grep -q "\(ERROR\|WARNING\): \(Address\|Thread\|Memory\|Leak\)Sanitizer:" sanitizer.log`
+
+For UBSan output use the command below,
+> `grep -q ":[[:digit:]]\+:[[:digit:]]\+: runtime error:" sanitizer.log`
+
+
+## Example Tests
 For this testing, both [Test Data](#Test-Data) and [Example Build](#Building-Examples).
 - `cd aom_example_build`
 - Export Test-data path 
@@ -177,7 +217,7 @@ for t in $(../test/examples.sh --list-tests); do
       done
 ```
 
-## Encoding Compare
+## Encoding Comparison
 This script compares MD5 of the encoded results between Previous Encode, and Current Encode, to ensure that an MR doesn't unintentionally change the encoding output.
 If there is a `STATS_CHANGED` keyword in the commit message, then the script will assume that encoding output change is intentional, and will exit gracefully.
 
@@ -214,40 +254,3 @@ This is a multi-step process,
     - `scan_build() { scan-build --exclude third_party -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $* }`
 - `scan_build cmake -B aom_build -GNinja -DCMAKE_BUILD_TYPE=Debug`
 - `scan_build --status-bugs cmake --build aom_build`
-
-
-## Sanitizer Tests
-These tests run unit tests under different sanitizers, to check for any issues.
-
-First, set these common environment variables: 
-- `export LIBAOM_TEST_DATA_PATH=/your/path/here`
-- `SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fatal=1:allocator_may_return_null=1`
-- `PATH="/usr/lib/llvm-12.0/bin:${PATH}"`
-- `filter="-*Large*:*MD5Test*:*TestVectorTest*:*InvalidFile*:*ExternalFrameBuffer*"`
-
-Next, depending on the sanitizer you want to run, set these additional environment variables:
-- address,
-    - `SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:detect_stack_use_after_return=1"`
-    - `SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:max_uar_stack_size_log=17"` 
-    - `export ASAN_OPTIONS="${SANITIZER_OPTIONS}"`
-- memory:
-    - `export MSAN_OPTIONS="${SANITIZER_OPTIONS}"`
-- thread:
-    - `TSAN_OPTIONS="handle_sigfpe=1"`
-    - `TSAN_OPTIONS="$TSAN_OPTIONS handle_segv=1"`
-    - `TSAN_OPTIONS="$TSAN_OPTIONS handle_abort=1"`
-    - `export TSAN_OPTIONS`
-    - `filter="*Thread*:${filter}"`
-- undefined:
-    - `SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:print_stacktrace=1:suppressions=.gitlab/UBSan.supp"`
-    - `export UBSAN_OPTIONS="${SANITIZER_OPTIONS}`
-
-
-Finally, run the unit tests under sanitizer as follows:
-> `./aom_build/${AOM_SANITIZER_TYPE}/test_libaom --gtest_filter="${filter}" 2> >(tee sanitizer.log >&2)`
-
-The errors/warnings will be found in the santizer.log, can use the below command to see them,
-> `grep -q "\(ERROR\|WARNING\): \(Address\|Thread\|Memory\|Leak\)Sanitizer:" sanitizer.log`
-
-For UBSan output use the command below,
-> `grep -q ":[[:digit:]]\+:[[:digit:]]\+: runtime error:" sanitizer.log`
