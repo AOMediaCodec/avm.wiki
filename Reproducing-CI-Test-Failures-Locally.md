@@ -36,8 +36,8 @@ But, if you _need_ to format code **manually**, you can use the script below:
 ```
 #!/usr/bin/bash
 BRANCH_NAME=$1
-CLANG_FORMAT_PATH=usr/lib/llvm-12.0/bin
-TARGET_BRANCH="${2:-'upstream/main'}"
+CLANG_FORMAT_PATH=/usr/lib/llvm-12/bin
+TARGET_BRANCH="${2:-upstream/main}"
 echo "Checking $BRANCH_NAME against $TARGET_BRANCH"
 echo "Applying clang-format ..."
 for file in $(git diff --diff-filter=ACMR --name-only $BRANCH_NAME $TARGET_BRANCH -- "*.[hc]pp" "*.cc" "*.[ch]") ; do
@@ -49,7 +49,7 @@ echo "Done."
 
 CMAKE_FORMAT_PATH=${HOME}/.local/bin/
 echo "Applying cmake-format ..."
-for file in $(git diff --diff-filter=ACMR --name-only $BRANCH_NAME upstream/main -- '*.cmake' CMakeLists.txt) ; do
+for file in $(git diff --diff-filter=ACMR --name-only $BRANCH_NAME $TARGET_BRANCH -- '*.cmake' CMakeLists.txt) ; do
     ${CMAKE_FORMAT_PATH}/cmake-format -i ${file}
     git add ${file}
     echo "Formatted file: $file"
@@ -58,14 +58,14 @@ echo "Done."
 ```
 
 Here:
-- First argument is the branch/commit to format.
+- First argument is the branch/commit to format (default: HEAD)
 - Second argument (optional) is the target branch to compare against (default: upstream/main).
 
 Examples:
-1. `bash avm-stylecheck.sh research-erp`: Will format `research-erp` changes against `upstream/main`
-1. `bash avm-stylecheck.sh 9dfe24c31b10d6b3295c51693878dd27115d51be` Will format `9dfe24c31b10d6b3295c51693878dd27115d51be` changes against `upstream/main`
-1. `bash avm-stylecheck.sh 9dfe24c31b10d6b3295c51693878dd27115d51be upstream/research-erp` Will check changes of `9dfe24c31b10d6b3295c51693878dd27115d51be` against `upstream/research-erp`.
-1. `bash avm-stylecheck.sh`, will check the HEAD changes against `upstream/main`.
+1. `bash avm-fix-style.sh research-erp`: Will format `research-erp` changes against `upstream/main`
+1. `bash avm-fix-style.sh 9dfe24c31b10d6b3295c51693878dd27115d51be` Will format `9dfe24c31b10d6b3295c51693878dd27115d51be` changes against `upstream/main`
+1. `bash avm-fix-style.sh 9dfe24c31b10d6b3295c51693878dd27115d51be upstream/research-erp` Will check changes of `9dfe24c31b10d6b3295c51693878dd27115d51be` against `upstream/research-erp`.
+1. `bash avm-fix-style.sh`, will check the HEAD changes against `upstream/main`.
 
 ## MR Check
 This script performs two checks:
