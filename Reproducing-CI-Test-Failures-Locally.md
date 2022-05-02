@@ -138,7 +138,7 @@ Build AVM using desired sanitizer as follows:
 
 ```
 AOM_SANITIZER_TYPE=<one_of_the_types_above>
-export PATH="/usr/lib/llvm-12.0/bin:${PATH}"
+export PATH="/usr/lib/llvm-12/bin:${PATH}"
 SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=${PWD}/.gitlab/SanitizerIgnores.txt"
 
 CMAKE_FLAGS="-DENABLE_CCACHE=1 -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DENABLE_EXAMPLES=0"
@@ -162,7 +162,7 @@ These tests run unit tests under different sanitizers, to check for any issues.
 ```
 export LIBAOM_TEST_DATA_PATH=/your/path/here
 SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fatal=1:allocator_may_return_null=1
-export PATH="/usr/lib/llvm-12.0/bin:${PATH}"
+export PATH="/usr/lib/llvm-12/bin:${PATH}"
 filter="-*Large*:*MD5Test*:*TestVectorTest*:*InvalidFile*:*ExternalFrameBuffer*"
 ```
 
