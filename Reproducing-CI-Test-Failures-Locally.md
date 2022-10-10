@@ -270,7 +270,7 @@ Static analysis is performed using the `scan-build` tool from LLVM , in `shallow
 
 ```
 export ANALYZER_MODE=shallow # OR export ANALYZER_MODE=deep
-export PATH="/usr/lib/llvm-12/bin:${PATH}"`
+export PATH="/usr/lib/llvm-12/bin:${PATH}"
 mkdir output-${ANALYZER_MODE}
 scan_build() { scan-build --exclude third_party -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $* }
 scan_build cmake -B aom_build -DCMAKE_BUILD_TYPE=Debug
