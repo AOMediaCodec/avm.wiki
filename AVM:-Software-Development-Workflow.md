@@ -131,7 +131,7 @@ You can do that as follows:
 * Push the changes to your forked repository (‘origin’):
   * **git push origin main**
 * Prune local branches no longer on forked and upstream repositories:
-  * **git fetch --prune --all** 
+  * **git fetch --all && git fetch --prune** 
 * Rebase any local branches if needed
   * **git checkout test_branch**
   * **git rebase main**
