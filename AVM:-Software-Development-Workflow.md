@@ -65,6 +65,7 @@ Push changes to your fork, with the same branch name:
 
 * **git push -u origin <branch_name>**
 
+### **2.1 Update a feature branch**
 Additional commits can later be pushed to the same branch as follows:
 
 * **git add <file(s)>**
@@ -97,12 +98,11 @@ Reviewers / Software Coordinators may provide comments on the MR that need to be
 
 If so, the MR may be updated as follows:
 
-1. Click "Check out branch" option in a MR, ![Screenshot_2021-09-01_at_9.25.26_PM](uploads/dd88fadb488e9565121ae0fef3b3c34d/Screenshot_2021-09-01_at_9.25.26_PM.png)
-2. Follow on-screen instructions to fetch repository locally ![image](uploads/a47f3012a979e492a02b18fe54fd70ac/image.png)
-3. Make the necessary corrections and repeat the git add/commit/push commands described in section 2.
-4. This will automatically update the merge request: no further action is required.
+1. Checkout same git branch locally: **git checkout <branch_name>** 
+2. Create and push additional commit **to the same remote branch** using **git add + commmit + push** commands as described in section 2.1.
+3. This will automatically update the merge request: no further action is required.
 
-**Note:** If a rebase operation (git rebase) is done in step 2 a forced push may be required:
+**Note:** If a git rebase / amend operations are used during update in step 2, then a forced push may be required:
 
 * **git push origin --force**
 
