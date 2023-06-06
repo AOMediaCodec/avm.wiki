@@ -2,18 +2,20 @@ Author(s): Vibhoothi, Urvang Joshi, Krishna Rapaka, Leo Zhao
 
 **Table of Content**
 
-[TOC]
+[[_TOC_]]
 
 # Introduction
+
 This wiki page explains how to reproduce failures seen on [AVM Gitlab CI](https://gitlab.com/AOMediaCodec/avm/-/pipelines) locally.
 
 Note that this wiki is intended as a guide, but [.gitlab-ci.yml](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.gitlab-ci.yml) should always be considered the source of truth.
 
 # Prerequisites
+
 The following tools are required.
 
 - cmake
-- git 
+- git
 - perl
 - nasm (yasm if x86)
 - doxygen
@@ -22,18 +24,17 @@ The following tools are required.
 - clang-12, clang-tools-12, clang-format-12
 - gcc-11, g++-11
 
-# Check Stage 
+# Check Stage
 
 ### Style check
 
-This script checks the code style of files included in an MR using `clang-format` and `cmake-format`.
-Specifically, CI uses the versions noted in [.clang-format](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.clang-format) and [.cmake-format.py](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.cmake-format.py)
+This script checks the code style of files included in an MR using `clang-format` and `cmake-format`. Specifically, CI uses the versions noted in [.clang-format](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.clang-format) and [.cmake-format.py](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.cmake-format.py)
 
 Ideally, you should **automate the code-formatting** using a [pre-commit workflow](https://gitlab.com/AOMediaCodec/avm/-/blob/main/README.md#coding-style).
 
 But, if you _need_ to format code **manually**, you can use the script below:
 
-```
+```plaintext
 #!/usr/bin/bash
 BRANCH_NAME=$1
 CLANG_FORMAT_PATH=/usr/lib/llvm-12/bin
@@ -58,33 +59,35 @@ echo "Done."
 ```
 
 Here:
+
 - First argument is the branch/commit to format (default: HEAD)
 - Second argument (optional) is the target branch to compare against (default: upstream/main).
 
 Examples:
+
 1. `bash avm-fix-style.sh research-erp`: Will format `research-erp` changes against `upstream/main`
-1. `bash avm-fix-style.sh 9dfe24c31b10d6b3295c51693878dd27115d51be` Will format `9dfe24c31b10d6b3295c51693878dd27115d51be` changes against `upstream/main`
-1. `bash avm-fix-style.sh 9dfe24c31b10d6b3295c51693878dd27115d51be upstream/research-erp` Will check changes of `9dfe24c31b10d6b3295c51693878dd27115d51be` against `upstream/research-erp`.
-1. `bash avm-fix-style.sh`, will check the HEAD changes against `upstream/main`.
+2. `bash avm-fix-style.sh 9dfe24c31b10d6b3295c51693878dd27115d51be` Will format `9dfe24c31b10d6b3295c51693878dd27115d51be` changes against `upstream/main`
+3. `bash avm-fix-style.sh 9dfe24c31b10d6b3295c51693878dd27115d51be upstream/research-erp` Will check changes of `9dfe24c31b10d6b3295c51693878dd27115d51be` against `upstream/research-erp`.
+4. `bash avm-fix-style.sh`, will check the HEAD changes against `upstream/main`.
 
 ## MR Check
-This script performs two checks:
-1. Commit message length check: Fails if the first line of any of the commit messages is too long (>65 chars). Read more about related best practices at [git-scm](https://www.git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project#_commit_guidelines)
 
+This script performs two checks:
+
+1. Commit message length check: Fails if the first line of any of the commit messages is too long (>65 chars). Read more about related best practices at [git-scm](https://www.git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project#\_commit_guidelines)
 2. Executable file check: Fails if any of the non-script files in the MR have executable bit set.
 
-## Download Test Data 
+## Download Test Data
+
 Testdata is downloaded as follows, and used in later stages for unit tests and example tests.
 
-```
+```plaintext
 export LIBAOM_TEST_DATA_PATH=/your/path/here
 cmake -B aom_testdata
 cmake --build aom_testdata --target testdata
 ```
 
-This will take sometime depending on your internet connection. 
-`aom_testdata` is ~718MB.
-
+This will take sometime depending on your internet connection. `aom_testdata` is \~718MB.
 
 # Build Stage
 
@@ -97,47 +100,58 @@ To reproduce a particular compilation locally:
 (1) Note the `CMake Flags` and `Extra CMake Flags` in the log of a particular job. Then set environment variables `CMAKE_FLAGS` and `EXTRA_CMAKE_FLAGS` accordingly.
 
 For example, a log may have:
-```
+
+```plaintext
 CMake Flags:       -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1
 Extra CMake Flags: -DAOM_TARGET_CPU=generic
 ```
+
 In that case, we set:
-```
+
+```plaintext
 CMAKE_FLAGS="-DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1"
 EXTRA_CMAKE_FLAGS="-DAOM_TARGET_CPU=generic"
-
 ```
 
 (2) Compile as follows:
-```
+
+```plaintext
 cmake -B aom_build -S . -DCMAKE_BUILD_TYPE=Release $CMAKE_FLAGS $EXTRA_CMAKE_FLAGS
 cmake --build aom_build -j 2
 cmake --build aom_build --target dist
 ```
 
 ## Build Documentation
-```
+
+```plaintext
 cmake -B aom_docs_build -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
 cmake --build aom_docs_build --target docs
 ```
 
 ## Build Examples
-```
+
+```plaintext
 cmake -B aom_example_build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0
 cmake --build aom_example_build
 ```
 
 ## Build Unit Tests with Sanitizers
-In AVM CI, build stage uses 5 types of sanitizers: 
-- `address` 
-- `undefined` 
-- `integer` 
+
+In AVM CI, build stage uses 4 types of sanitizers:
+
+- `address`
+- `undefined`
+- `integer`
 - `thread`
 
-Build AVM using desired sanitizer as follows:
-
+Firstly, select the desired sanitizer:
+```plaintext
+AOM_SANITIZER_TYPE=address  # or other sanitizers above
 ```
-AOM_SANITIZER_TYPE=<one_of_the_types_above>
+
+Then, build AVM using desired sanitizer:
+
+```plaintext
 export PATH="/usr/lib/llvm-12/bin:${PATH}"
 SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=${PWD}/.gitlab/SanitizerIgnores.txt"
 
@@ -153,57 +167,73 @@ cmake --build "aom_build/$AOM_SANITIZER_TYPE"
 # Test Stage
 
 ## Run Unit Tests with Sanitizers
+
 These tests run unit tests under different sanitizers, to check for any issues.
 
 (1) Build using desired sanitizer as described in [Build Unit Tests with Sanitizers](#build-unit-tests-with-sanitizers)
 
-(2) Set some environment variables, common to all sanitizers: 
+(2) Set test data path if not set already:
 
-```
+```plaintext
 export LIBAOM_TEST_DATA_PATH=/your/path/here
-SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fatal=1:allocator_may_return_null=1
-export PATH="/usr/lib/llvm-12/bin:${PATH}"
-filter="-*Large*:*MD5Test*:*TestVectorTest*:*InvalidFile*:*ExternalFrameBuffer*"
 ```
 
-(3) Set additional environment variables, depending on the desired sanitizer:
-- **address sanitizer:**
+(3) Set common sanitizer options:
+
+```plaintext
+SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fatal=1:allocator_may_return_null=1
 ```
+
+(4) Set specific options for desired sanitizer:
+
+- **address sanitizer:**
+
+```plaintext
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:detect_stack_use_after_return=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:max_uar_stack_size_log=17"
 export ASAN_OPTIONS="${SANITIZER_OPTIONS}"
 ```
 
 - **memory sanitizer:**
-```
+
+```plaintext
 export MSAN_OPTIONS="${SANITIZER_OPTIONS}"`
 ```
 
 - **thread sanitizer:**
-```
+
+```plaintext
 TSAN_OPTIONS="handle_sigfpe=1"
 TSAN_OPTIONS="$TSAN_OPTIONS handle_segv=1"
 TSAN_OPTIONS="$TSAN_OPTIONS handle_abort=1"
 export $TSAN_OPTIONS
-filter="*Thread*:${filter}"
 ```
 
 - **undefined/integer sanitizer:**
-```
+
+```plaintext
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:print_stacktrace=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:report_error_type=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:suppressions=.gitlab/UBSan.supp"
 export UBSAN_OPTIONS="${SANITIZER_OPTIONS}"
 ```
+(5) Set unit test filter:
+From gitlab CI log, find the unit test that failed / had sanitizer errors and set unit test filter to run that particular test.
 
-(4) Finally, run the unit tests under sanitizer as follows:
+```plaintext
+filter=<name_of_failing_unit_test>
 ```
+
+(6) Finally, run the unit tests under sanitizer as follows:
+
+```plaintext
 ./aom_build/${AOM_SANITIZER_TYPE}/test_libaom --gtest_filter="${filter}" 2> >(tee sanitizer.log >&2)
 ```
 
 The errors/warnings can be found in the `santizer.log` file.
 
 ## Example Tests
+
 Unlike unit tests, this stage tests binaries (like `aomenc`, `aomdec` etc) directly with different command-line options.
 
 To reproduce:
@@ -214,7 +244,7 @@ To reproduce:
 
 (3) Run the tests as follows:
 
-```
+```plaintext
 cd aom_example_build`
 export LIBAOM_TEST_DATA_PATH=/your/path/here
 
@@ -233,7 +263,9 @@ done
 ```
 
 ## Encoding Comparison
+
 This stage compares MD5 of the encoded results between:
+
 * Previous Encode (base commit of the MR) and
 * Current Encode (last commit of the current MR)
 
@@ -242,33 +274,37 @@ to ensure that an MR doesn't unintentionally change the encoding output.
 If there is a `STATS_CHANGED` keyword in any of the commit messages of the MR, then the script will assume that encoding output change is intentional, and will exit gracefully.
 
 The previous and current encodes are performed on the clip `Vertical_Bayshore_270x480_2997.y4m`, which can be downloaded as below:
-```
+
+```plaintext
 curl -s -S -f -O https://gitlab.com/AOMediaCodec/aom-testing/-/raw/master/test-files/Vertical_Bayshore_270x480_2997.xz
 unxz Vertical_Bayshore_270x480_2997.y4m
 ```
 
 The clip is encoded in 3 configurations as noted below:
 
-**1. All-Intra:** 
-```
+**1. All-Intra:**
+
+```plaintext
 ${AOMENC} --debug --cpu-used=0 --passes=1 --end-usage=q --qp=128 --kf-min-dist=0 --kf-max-dist=0 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --enable-keyframe-filtering=0 --psnr --obu --limit=30 -o "${all-intra}.obu" Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "${all-intra}.psnr.log"
 ```
 
 **2. Random-Access:**
-```
+
+```plaintext
 ${AOMENC} --debug --cpu-used=0 --passes=1 --lag-in-frames=19 --auto-alt-ref=1 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=65 --kf-max-dist=65 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=128 --enable-keyframe-filtering=0 --obu --limit=30 -o random-access.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "random-access.psnr.log"
 ```
 
 **3. Low-Delay:**
-```
+
+```plaintext
 ${AOMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=9999 --kf-max-dist=9999 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=128 --subgop-config-str=ld --enable-keyframe-filtering=0 --obu --limit=${AOMENC_LIMIT} -o low-delay.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee low-delay.psnr.log"
 ```
 
-
 ## Static Analysis
+
 Static analysis is performed using the `scan-build` tool from LLVM , in `shallow` and `deep` modes, as follows:
 
-```
+```plaintext
 export ANALYZER_MODE=shallow # OR export ANALYZER_MODE=deep
 export PATH="/usr/lib/llvm-12/bin:${PATH}"
 mkdir output-${ANALYZER_MODE}
