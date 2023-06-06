@@ -227,10 +227,10 @@ filter=<name_of_failing_unit_test>
 (6) Finally, run the unit tests under sanitizer as follows:
 
 ```plaintext
-./aom_build/${AOM_SANITIZER_TYPE}/test_libaom --gtest_filter="${filter}" 2> >(tee sanitizer.log >&2)
+./aom_build/${AOM_SANITIZER_TYPE}/test_libaom --gtest_filter="${filter}" 2> >(tee /tmp/sanitizer.log >&2)
 ```
 
-The errors/warnings can be found in the `santizer.log` file.
+The errors/warnings can be found in the `/tmp/sanitizer.log` file.
 
 ## Example Tests
 
