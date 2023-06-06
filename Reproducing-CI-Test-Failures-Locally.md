@@ -34,7 +34,7 @@ Ideally, you should **automate the code-formatting** using a [pre-commit workflo
 
 But, if you _need_ to format code **manually**, you can use the script below:
 
-```plaintext
+```shell
 #!/usr/bin/bash
 BRANCH_NAME=$1
 CLANG_FORMAT_PATH=/usr/lib/llvm-12/bin
@@ -81,7 +81,7 @@ This script performs two checks:
 
 Testdata is downloaded as follows, and used in later stages for unit tests and example tests.
 
-```plaintext
+```shell
 export LIBAOM_TEST_DATA_PATH=/your/path/here
 cmake -B aom_testdata
 cmake --build aom_testdata --target testdata
@@ -101,21 +101,21 @@ To reproduce a particular compilation locally:
 
 For example, a log may have:
 
-```plaintext
+```shell
 CMake Flags:       -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1
 Extra CMake Flags: -DAOM_TARGET_CPU=generic
 ```
 
 In that case, we set:
 
-```plaintext
+```shell
 CMAKE_FLAGS="-DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1"
 EXTRA_CMAKE_FLAGS="-DAOM_TARGET_CPU=generic"
 ```
 
 (2) Compile as follows:
 
-```plaintext
+```shell
 cmake -B aom_build -S . -DCMAKE_BUILD_TYPE=Release $CMAKE_FLAGS $EXTRA_CMAKE_FLAGS
 cmake --build aom_build -j 2
 cmake --build aom_build --target dist
@@ -123,14 +123,14 @@ cmake --build aom_build --target dist
 
 ## Build Documentation
 
-```plaintext
+```shell
 cmake -B aom_docs_build -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
 cmake --build aom_docs_build --target docs
 ```
 
 ## Build Examples
 
-```plaintext
+```shell
 cmake -B aom_example_build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0
 cmake --build aom_example_build
 ```
@@ -145,13 +145,13 @@ In AVM CI, build stage uses 4 types of sanitizers:
 - `thread`
 
 Firstly, select the desired sanitizer:
-```plaintext
+```shell
 AOM_SANITIZER_TYPE=address  # or other sanitizers above
 ```
 
 Then, build AVM using desired sanitizer:
 
-```plaintext
+```shell
 export PATH="/usr/lib/llvm-12/bin:${PATH}"
 SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=${PWD}/.gitlab/SanitizerIgnores.txt"
 
@@ -174,13 +174,13 @@ These tests run unit tests under different sanitizers, to check for any issues.
 
 (2) Set test data path if not set already:
 
-```plaintext
+```shell
 export LIBAOM_TEST_DATA_PATH=/your/path/here
 ```
 
 (3) Set common sanitizer options:
 
-```plaintext
+```shell
 SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fatal=1:allocator_may_return_null=1
 ```
 
@@ -188,7 +188,7 @@ SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fa
 
 - **address sanitizer:**
 
-```plaintext
+```shell
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:detect_stack_use_after_return=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:max_uar_stack_size_log=17"
 export ASAN_OPTIONS="${SANITIZER_OPTIONS}"
@@ -196,13 +196,13 @@ export ASAN_OPTIONS="${SANITIZER_OPTIONS}"
 
 - **memory sanitizer:**
 
-```plaintext
+```shell
 export MSAN_OPTIONS="${SANITIZER_OPTIONS}"`
 ```
 
 - **thread sanitizer:**
 
-```plaintext
+```shell
 TSAN_OPTIONS="handle_sigfpe=1"
 TSAN_OPTIONS="$TSAN_OPTIONS handle_segv=1"
 TSAN_OPTIONS="$TSAN_OPTIONS handle_abort=1"
@@ -211,7 +211,7 @@ export $TSAN_OPTIONS
 
 - **undefined/integer sanitizer:**
 
-```plaintext
+```shell
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:print_stacktrace=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:report_error_type=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:suppressions=.gitlab/UBSan.supp"
@@ -220,13 +220,13 @@ export UBSAN_OPTIONS="${SANITIZER_OPTIONS}"
 (5) Set unit test filter:
 From gitlab CI log, find the unit test that failed / had sanitizer errors and set unit test filter to run that particular test.
 
-```plaintext
+```shell
 filter=<name_of_failing_unit_test>
 ```
 
 (6) Finally, run the unit tests under sanitizer as follows:
 
-```plaintext
+```shell
 ./aom_build/${AOM_SANITIZER_TYPE}/test_libaom --gtest_filter="${filter}" 2> >(tee /tmp/sanitizer.log >&2)
 ```
 
@@ -244,7 +244,7 @@ To reproduce:
 
 (3) Run the tests as follows:
 
-```plaintext
+```shell
 cd aom_example_build`
 export LIBAOM_TEST_DATA_PATH=/your/path/here
 
@@ -275,7 +275,7 @@ If there is a `STATS_CHANGED` keyword in any of the commit messages of the MR, t
 
 The previous and current encodes are performed on the clip `Vertical_Bayshore_270x480_2997.y4m`, which can be downloaded as below:
 
-```plaintext
+```shell
 curl -s -S -f -O https://gitlab.com/AOMediaCodec/aom-testing/-/raw/master/test-files/Vertical_Bayshore_270x480_2997.xz
 unxz Vertical_Bayshore_270x480_2997.y4m
 ```
@@ -284,19 +284,19 @@ The clip is encoded in 3 configurations as noted below:
 
 **1. All-Intra:**
 
-```plaintext
+```shell
 ${AOMENC} --debug --cpu-used=0 --passes=1 --end-usage=q --qp=128 --kf-min-dist=0 --kf-max-dist=0 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --enable-keyframe-filtering=0 --psnr --obu --limit=30 -o "${all-intra}.obu" Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "${all-intra}.psnr.log"
 ```
 
 **2. Random-Access:**
 
-```plaintext
+```shell
 ${AOMENC} --debug --cpu-used=0 --passes=1 --lag-in-frames=19 --auto-alt-ref=1 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=65 --kf-max-dist=65 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=128 --enable-keyframe-filtering=0 --obu --limit=30 -o random-access.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "random-access.psnr.log"
 ```
 
 **3. Low-Delay:**
 
-```plaintext
+```shell
 ${AOMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=9999 --kf-max-dist=9999 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=128 --subgop-config-str=ld --enable-keyframe-filtering=0 --obu --limit=${AOMENC_LIMIT} -o low-delay.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee low-delay.psnr.log"
 ```
 
@@ -304,7 +304,7 @@ ${AOMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=1
 
 Static analysis is performed using the `scan-build` tool from LLVM , in `shallow` and `deep` modes, as follows:
 
-```plaintext
+```shell
 export ANALYZER_MODE=shallow # OR export ANALYZER_MODE=deep
 export PATH="/usr/lib/llvm-12/bin:${PATH}"
 mkdir output-${ANALYZER_MODE}
