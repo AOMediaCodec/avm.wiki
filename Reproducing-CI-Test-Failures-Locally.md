@@ -74,7 +74,7 @@ Examples:
 
 This script performs two checks:
 
-1. Commit message length check: Fails if the first line of any of the commit messages is too long (>65 chars). Read more about related best practices at [git-scm](https://www.git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project#\_commit_guidelines)
+1. Commit message length check: Fails if the first line of any of the commit messages is too long (\>65 chars). Read more about related best practices at [git-scm](https://www.git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project#\_commit_guidelines)
 2. Executable file check: Fails if any of the non-script files in the MR have executable bit set.
 
 ## Download Test Data
@@ -87,7 +87,7 @@ cmake -B aom_testdata
 cmake --build aom_testdata --target testdata
 ```
 
-This will take sometime depending on your internet connection. `aom_testdata` is \~718MB.
+This will take sometime depending on your internet connection. `aom_testdata` is <span dir="">\~</span>718MB.
 
 # Build Stage
 
@@ -145,6 +145,7 @@ In AVM CI, build stage uses 4 types of sanitizers:
 - `thread`
 
 Firstly, select the desired sanitizer:
+
 ```shell
 AOM_SANITIZER_TYPE=address  # or other sanitizers above
 ```
@@ -217,8 +218,8 @@ SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:report_error_type=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:suppressions=.gitlab/UBSan.supp"
 export UBSAN_OPTIONS="${SANITIZER_OPTIONS}"
 ```
-(5) Set unit test filter:
-From gitlab CI log, find the unit test that failed / had sanitizer errors and set unit test filter to run that particular test.
+
+(5) Set unit test filter: From gitlab CI log, find the unit test that failed / had sanitizer errors and set unit test filter to run that particular test.
 
 ```shell
 filter=<name_of_failing_unit_test>
@@ -309,6 +310,7 @@ export ANALYZER_MODE=shallow # OR export ANALYZER_MODE=deep
 export PATH="/usr/lib/llvm-12/bin:${PATH}"
 mkdir output-${ANALYZER_MODE}
 scan_build() { scan-build --exclude third_party -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $* }
+
 scan_build cmake -B aom_build -DCMAKE_BUILD_TYPE=Debug
 scan_build --status-bugs cmake --build aom_build
 ```
