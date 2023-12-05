@@ -45,37 +45,53 @@ Enter the necessary information on the project fork page. 
 
 Clone the forked repository locally:
 
-* **git clone** [**https://gitlab.com/\[namespace\]/avm.git**](https://gitlab.com/%3cnamespace%3e/avm.git)
-  * This will automatically create a remote called ‘origin’ pointing to your fork
+```bash
+git clone https://gitlab.com/[namespace]/avm.git
+```
+
+* This will automatically create a remote called ‘origin’ pointing to your fork
 
 Add remote called ‘**upstream’**, pointing to the **official repository**:
 
-* **git remote add upstream** **https://gitlab.com/AOMediaCodec/avm.git**
+```bash
+git remote add upstream https://gitlab.com/AOMediaCodec/avm.git
+```
 
 **RECOMMENDED**: Force fast-forward only mode for `git pull`
 
-* **git config --global pull.ff only**
+```bash
+git config --global pull.ff only
+```
 
 ## 2\. Develop a tool / feature / bugfix in your fork
 
-In your local repository, create a feature branch
+* In your local repository, create a feature branch
 
-* **git checkout -b \<branch_name\>**
-  * Make required changes following the [best practices](https://groups.aomedia.org/g/wg-codec/files/Software%20Documentation/BestPracticesforaNewPatch.pdf) and [coding style](https://gitlab.com/AOMediaCodec/avm/-/blob/main/README.md#coding-style).
-* **git add \<file(s)\>**
-* **git commit**
+  ```bash
+  git checkout -b <branch_name>
+  ```
+* Make required changes following the [best practices](https://groups.aomedia.org/g/wg-codec/files/Software%20Documentation/BestPracticesforaNewPatch.pdf) and [coding style](https://gitlab.com/AOMediaCodec/avm/-/blob/main/README.md#coding-style).
+* Commit your changes locally
 
-Push changes to your fork, with the same branch name:
+  ```bash
+  git add <file(s)>
+  git commit
+  ```
+* Push changes to your fork, with the same branch name:
 
-* **git push -u origin \<branch_name\>**
+  ```bash
+  git push -u origin <branch_name>
+  ```
 
-### **2\.1 Update a feature branch**
+### **2.1 Update a feature branch**
 
 Additional commits can later be pushed to the same branch as follows:
 
-* **git add \<file(s)\>**
-* **git commit**
-* **git push**
+```plaintext
+git add <file(s)>
+git commit
+git push
+```
 
 Note that in the recommended method above, _new_ commits are created and pushed. Later, the pushed commits are by default squashed before an MR is merged.
 
@@ -97,23 +113,25 @@ Select "Merge Requests", then "New merge request".
 * Make sure "Contribution" is enabled, so members and software co-ordinators can push to the target branch if required. ![image](uploads/a4a38c5e59e463364ea11c3413e1750d/image.png)
 * The CI/CD process will be automatically invoked for every submitted MR.
 
-### **3\.1 Update a Merge Request**
+### **3.1 Update a Merge Request**
 
 Reviewers / Software Coordinators may provide comments on the MR that need to be addressed before merging.
 
 If so, the MR may be updated as follows:
 
-1. Checkout same git branch locally: **git checkout \<branch_name\>**
-2. Create and push additional commit **to the same remote branch** using **git add + commmit + push** commands as described in section 2.1.
+1. Checkout same git branch locally: `git checkout <branch_name>`
+2. Create and push additional commit **to the same remote branch** using `git add + commmit + push` commands as described in section 2.1.
 3. This will automatically update the merge request: no further action is required.
 
-**Note:** If a git rebase / amend operations are used during update in step 2, then a forced push may be required:
+**Note:** If a `git rebase / amend` operations are used during update in step 2, then a forced push may be required:
 
-* **git push origin --force**
+```plaintext
+git push origin --force
+```
 
 Once the MR is approved, one of the software co-ordinators will merge them.
 
-### **3\.2 Collaborate on a tool / feature:**
+### **3.2 Collaborate on a tool / feature:**
 
 Sometimes a tool / feature may be non-trivial and may require multiple contributors. In such a scenario, a dedicated feature branch may be created for collaboration. Multiple developers can then contribute to this feature branch without affecting the functionality of the ‘main’ branch.
 
@@ -131,14 +149,29 @@ To avoid merge conflicts, you may want to update your fork:
 You can do that as follows:
 
 * Pull latest changes from official repository (‘upstream’) locally:
-  * **git checkout main**
-  * **git pull upstream main**
+
+  ```bash
+  git checkout main
+  git pull upstream main
+  ```
 * Push the changes to your forked repository (‘origin’):
-  * **git push origin main**
+
+  ```bash
+  git push origin main
+  ```
 * Prune local branches no longer on forked and upstream repositories:
-  * **git fetch --all && git fetch --prune** 
+
+  ```bash
+  git fetch --all && git fetch --prune
+  ```
 * Rebase any local branches if needed
-  * **git checkout test_branch**
-  * **git rebase main**
-* Pull tagged revision to your fork repository
-  * **<span dir="">git fetch -t upstream</span>**
+
+  ```bash
+  git checkout test_branch
+  git rebase main
+  ```
+* Fetch any new tags
+
+  ```bash
+  git fetch -t upstream
+  ```
