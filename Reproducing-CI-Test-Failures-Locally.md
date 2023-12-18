@@ -21,8 +21,8 @@ The following tools are required.
 - doxygen
 - python
 - cmakelang
-- clang-12, clang-tools-12, clang-format-12
-- gcc-11, g++-11
+- clang-15, clang-tools-15, clang-format-15
+- gcc-12, g++-12
 
 # Check Stage
 
@@ -37,7 +37,7 @@ But, if you _need_ to format code **manually**, you can use the script below:
 ```shell
 #!/usr/bin/bash
 BRANCH_NAME=$1
-CLANG_FORMAT_PATH=/usr/lib/llvm-12/bin
+CLANG_FORMAT_PATH=/usr/lib/llvm-15/bin
 TARGET_BRANCH="${2:-upstream/main}"
 echo "Checking $BRANCH_NAME against $TARGET_BRANCH"
 echo "Applying clang-format ..."
@@ -48,7 +48,7 @@ for file in $(git diff --diff-filter=ACMR --name-only $BRANCH_NAME $TARGET_BRANC
 done
 echo "Done."
 
-CMAKE_FORMAT_PATH=${HOME}/.local/bin/
+CMAKE_FORMAT_PATH=/usr/bin/
 echo "Applying cmake-format ..."
 for file in $(git diff --diff-filter=ACMR --name-only $BRANCH_NAME $TARGET_BRANCH -- '*.cmake' CMakeLists.txt) ; do
     ${CMAKE_FORMAT_PATH}/cmake-format -i ${file}
@@ -72,10 +72,9 @@ Examples:
 
 ## MR Check
 
-This script performs two checks:
+This script performs the following check:
 
-1. Commit message length check: Fails if the first line of any of the commit messages is too long (\>65 chars). Read more about related best practices at [git-scm](https://www.git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project#\_commit_guidelines)
-2. Executable file check: Fails if any of the non-script files in the MR have executable bit set.
+* Executable file check: Fails if any of the non-script files in the MR have executable bit set.
 
 ## Download Test Data
 
@@ -153,7 +152,7 @@ AOM_SANITIZER_TYPE=address  # or other sanitizers above
 Then, build AVM using desired sanitizer:
 
 ```shell
-export PATH="/usr/lib/llvm-12/bin:${PATH}"
+export PATH="/usr/lib/llvm-15/bin:${PATH}"
 SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=${PWD}/.gitlab/SanitizerIgnores.txt"
 
 CMAKE_FLAGS="-DENABLE_CCACHE=1 -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++"
@@ -286,19 +285,19 @@ The clip is encoded in 3 configurations as noted below:
 **1. All-Intra:**
 
 ```shell
-${AOMENC} --debug --cpu-used=0 --passes=1 --end-usage=q --qp=128 --kf-min-dist=0 --kf-max-dist=0 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --enable-keyframe-filtering=0 --psnr --obu --limit=30 -o "${all-intra}.obu" Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "${all-intra}.psnr.log"
+${AOMENC} --debug --cpu-used=0 --passes=1 --end-usage=q --qp=210 --kf-min-dist=0 --kf-max-dist=0 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --enable-keyframe-filtering=0 --psnr --obu --limit=30 -o "${all-intra}.obu" Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "${all-intra}.psnr.log"
 ```
 
 **2. Random-Access:**
 
 ```shell
-${AOMENC} --debug --cpu-used=0 --passes=1 --lag-in-frames=19 --auto-alt-ref=1 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=65 --kf-max-dist=65 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=128 --enable-keyframe-filtering=0 --obu --limit=30 -o random-access.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "random-access.psnr.log"
+${AOMENC} --debug --cpu-used=0 --passes=1 --lag-in-frames=19 --auto-alt-ref=1 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=65 --kf-max-dist=65 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=210 --enable-keyframe-filtering=0 --obu --limit=30 -o random-access.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "random-access.psnr.log"
 ```
 
 **3. Low-Delay:**
 
 ```shell
-${AOMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=9999 --kf-max-dist=9999 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=128 --subgop-config-str=ld --enable-keyframe-filtering=0 --obu --limit=${AOMENC_LIMIT} -o low-delay.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee low-delay.psnr.log"
+${AOMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=9999 --kf-max-dist=9999 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=210 --subgop-config-str=ld --enable-keyframe-filtering=0 --obu --limit=${AOMENC_LIMIT} -o low-delay.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee low-delay.psnr.log"
 ```
 
 ## Static Analysis
@@ -307,7 +306,7 @@ Static analysis is performed using the `scan-build` tool from LLVM , in `shallow
 
 ```shell
 export ANALYZER_MODE=shallow # OR export ANALYZER_MODE=deep
-export PATH="/usr/lib/llvm-12/bin:${PATH}"
+export PATH="/usr/lib/llvm-15/bin:${PATH}"
 mkdir output-${ANALYZER_MODE}
 scan-build --exclude third_party -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $* cmake -B aom_build -DCMAKE_BUILD_TYPE=Debug
 scan-build --exclude third_party -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $* --status-bugs cmake --build aom_build
