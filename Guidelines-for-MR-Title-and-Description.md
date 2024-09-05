@@ -38,10 +38,11 @@ This proposal introduces a new mode foo that improves bar.
 STATS_CHANGED
 ```
 
-(3) 
+(3)
 
 ```
-Function foo was taking x% of the runtime. We speed it up by adding AVX2 SIMD versions that speed up these functions by y%.
+Function foo was taking x% of the runtime. We speed it up by adding AVX2 SIMD
+versions that speed up these functions by y%.
 ```
 
 ## Keywords in MR Description
