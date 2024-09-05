@@ -10,7 +10,7 @@ Git is a [free and open source](http://book.git-scm.com/about/free-and-open-sour
 
 Specifically, the project will use the [project forking workflow](https://docs.gitlab.com/ee/user/project/repository/forking_workflow.html).
 
-## 1\. One-time Setup
+## 1. One-time Setup
 
 ### (a) Gitlab registration and software repository 
 
@@ -63,7 +63,7 @@ git remote add upstream https://gitlab.com/AOMediaCodec/avm.git
 git config --global pull.ff only
 ```
 
-## 2\. Develop a tool / feature / bugfix in your fork
+## 2. Develop a tool / feature / bugfix in your fork
 
 * In your local repository, create a feature branch
 
@@ -87,7 +87,7 @@ git config --global pull.ff only
 
 Additional commits can later be pushed to the same branch as follows:
 
-```plaintext
+```
 git add <file(s)>
 git commit
 git push
@@ -95,7 +95,7 @@ git push
 
 Note that in the recommended method above, _new_ commits are created and pushed. Later, the pushed commits are by default squashed before an MR is merged.
 
-## 3\. Create a merge request (MR) 
+## 3. Create a merge request (MR) 
 
 After you are ready to merge your changes to the official repository, create a new merge request in the web UI: https://gitlab.com/AOMediaCodec/avm
 
@@ -109,7 +109,8 @@ Select "Merge Requests", then "New merge request".
   * Source branch is the new experiment branch in your own fork, and
   * Target branch is the place where the code is going to be merged to (e.g. ‘main’ branch in the official repository)
 * Click “Compare branches and continue”. You should see an entry similar to: New Merge Request → From source-branch into target-branch. An entry like this confirms your merge request’s destination.
-* Fill in the title and descriptions, keep all other settings as default, and click Submit merge request.
+* Fill in the title and descriptions following guidelines here: https://gitlab.com/AOMediaCodec/avm/-/wikis/Guidelines-for-MR-Title-and-Description
+* Keep all other settings as default, and click Submit merge request.
 * Make sure "Contribution" is enabled, so members and software co-ordinators can push to the target branch if required. ![image](uploads/a4a38c5e59e463364ea11c3413e1750d/image.png)
 * The CI/CD process will be automatically invoked for every submitted MR.
 
@@ -125,7 +126,7 @@ If so, the MR may be updated as follows:
 
 **Note:** If a `git rebase / amend` operations are used during update in step 2, then a forced push may be required:
 
-```plaintext
+```
 git push origin --force
 ```
 
@@ -139,7 +140,7 @@ To achieve this, create a merge request (MR) using the same process as described
 
 Later, when the feature branch is ready to be merged to the official repository, a new MR can be created targeting the ‘main’ branch.
 
-## 4\. Update your fork
+## 4. Update your fork
 
 To avoid merge conflicts, you may want to update your fork:
 
