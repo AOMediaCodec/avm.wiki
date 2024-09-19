@@ -20,7 +20,7 @@ The official project repository is located at @[ ](https://gitlab.com/AOMediaCod
 
 The repository has open read access for every user and restricted access to make software changes or raise merge requests. For questions related to repository access and/or  [permission levels](https://docs.gitlab.com/ee/user/permissions.html) please contact the software coordinators or codec working group chairs.
 
-Setup SSH key(s) if you plan to push / pull via SSH: https://gitlab.com/-/profile/keys 
+Setup SSH key(s) if you plan to push / pull via SSH: https://gitlab.com/-/user_settings/ssh_keys
 
 ### (b) Create your own fork
 
