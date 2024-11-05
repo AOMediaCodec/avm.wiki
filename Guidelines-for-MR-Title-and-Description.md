@@ -8,7 +8,7 @@ In this wiki, we note some general guidelines for writing a good MR title and de
 
 Single line quick description of what is being added / changed / fixed.
 
-Examples:
+## Good Examples:
 
 1. `Bugfix for for feature foo in situation bar`
 2. `CWG-Ennn: <proposal name>`
@@ -16,11 +16,16 @@ Examples:
 
 etc
 
+## Bad Examples:
+
+1. `Fix #nnn`
+2. `Fix issue #nnn`
+
 # MR Description
 
 Multiple line description of what / why is being changed. Provide any relevant context and be descriptive, so that developers in future can read this to understand the MR.
 
-Examples:
+## Good Examples:
 
 (1)
 
