@@ -28,7 +28,9 @@ The following tools are required.
 
 ### Style check
 
-This script checks the code style of files included in an MR using `clang-format` and `cmake-format`. Specifically, CI uses the versions noted in [.clang-format](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.clang-format) and [.cmake-format.py](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.cmake-format.py)
+This script checks the code style of files included in an MR using **`clang-format 15`** and **`cmake-format 0.6.13`**. 
+
+_\[Versions used by CI are also noted in _[_.clang-format_](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.clang-format)_ and _[_.cmake-format.py_](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.cmake-format.py)_\]_
 
 Ideally, you should **automate the code-formatting** using a [pre-commit workflow](https://gitlab.com/AOMediaCodec/avm/-/blob/main/README.md#coding-style).
 
