@@ -24,6 +24,7 @@ The following tools are required.
 - clang-15, clang-tools-15, clang-format-15
 - gcc-12, g++-12
 
+
 # Check Stage
 
 ### Style check
@@ -65,6 +66,7 @@ Here:
 - First argument is the branch/commit to format (default: HEAD)
 - Second argument (optional) is the target branch to compare against (default: upstream/main).
 
+
 Examples:
 
 1. `bash avm-fix-style.sh research-erp`: Will format `research-erp` changes against `upstream/main`
@@ -72,11 +74,13 @@ Examples:
 3. `bash avm-fix-style.sh 9dfe24c31b10d6b3295c51693878dd27115d51be upstream/research-erp` Will check changes of `9dfe24c31b10d6b3295c51693878dd27115d51be` against `upstream/research-erp`.
 4. `bash avm-fix-style.sh`, will check the HEAD changes against `upstream/main`.
 
+
 ## MR Check
 
 This script performs the following check:
 
 * Executable file check: Fails if any of the non-script files in the MR have executable bit set.
+
 
 ## Download Test Data
 
@@ -125,6 +129,8 @@ cmake --build aom_build --target dist
 ## Build Documentation
 
 ```shell
+# Force doxygen warnings to be treated as errors.
+sed -i 's/WARN_AS_ERROR\s\+= NO/WARN_AS_ERROR        = YES/g'  libs.doxy_template
 cmake -B aom_docs_build -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
 cmake --build aom_docs_build --target docs
 ```
@@ -144,6 +150,7 @@ In AVM CI, build stage uses 4 types of sanitizers:
 - `undefined`
 - `integer`
 - `thread`
+
 
 Firstly, select the desired sanitizer:
 
@@ -190,6 +197,7 @@ SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fa
 
 - **address sanitizer:**
 
+
 ```shell
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:detect_stack_use_after_return=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:max_uar_stack_size_log=17"
@@ -198,11 +206,13 @@ export ASAN_OPTIONS="${SANITIZER_OPTIONS}"
 
 - **memory sanitizer:**
 
+
 ```shell
 export MSAN_OPTIONS="${SANITIZER_OPTIONS}"`
 ```
 
 - **thread sanitizer:**
+
 
 ```shell
 TSAN_OPTIONS="handle_sigfpe=1"
@@ -212,6 +222,7 @@ export $TSAN_OPTIONS
 ```
 
 - **undefined/integer sanitizer:**
+
 
 ```shell
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:print_stacktrace=1"
@@ -271,6 +282,7 @@ This stage compares MD5 of the encoded results between:
 * Previous Encode (base commit of the MR) and
 * Current Encode (last commit of the current MR)
 
+
 to ensure that an MR doesn't unintentionally change the encoding output.
 
 If there is a `STATS_CHANGED` keyword in any of the commit messages of the MR, then the script will assume that encoding output change is intentional, and will exit gracefully.
@@ -310,12 +322,14 @@ Static analysis is performed using the `scan-build` tool from LLVM , in `shallow
 
 * On the static analysis job webpage, click on `Browse` button under `Job Artifacts` on the right of the page.
 
+
 ![3wLv5FmGVywLHtw.png](uploads/fb7f93fc8247b7e5f56f435bdb0e2267/3wLv5FmGVywLHtw.png)
 
 * Next, follow through the links `output-deep` / `output-shallow` ---\> `<DATE+TIMESTAMP>` --\> `index.html` --\> `https://aomediacodec.gitlab.io/-/avm/-/jobs/.....`
 * Click on `View Report` for each reported error to view the details.
 
   ![3zszZXCKpEWGtEA.png](uploads/0c074e221549549b9fbbb3b608e47011/3zszZXCKpEWGtEA.png)
+
 
 ### Reproducing locally
 
