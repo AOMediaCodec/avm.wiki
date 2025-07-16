@@ -12,24 +12,26 @@ Note that this wiki is intended as a guide, but [.gitlab-ci.yml](https://gitlab.
 
 # Prerequisites
 
-The following tools are required.
+The following tools are required:
 
-- cmake
-- git
-- perl
-- nasm (yasm if x86)
-- doxygen
-- python
-- cmakelang
-- clang-15, clang-tools-15, clang-format-15
-- gcc-12, g++-12
+_\[The exact versions used currently by Gitlab CI are also noted below.\]_
 
+- cmake 4.0.3
+- git 2.43.0
+- perl 5.38.2
+- nasm 2.16.01
+- yasm 1.3.0
+- doxygen 1.9.8
+- python 3.12.3
+- cmake-format 0.6.13
+- clang, clang-tools and clang-format 18.1.3
+- gcc and g++ 14.2.0
 
 # Check Stage
 
 ### Style check
 
-This script checks the code style of files included in an MR using **`clang-format 15`** and **`cmake-format 0.6.13`**. 
+This script checks the code style of files included in an MR using **`clang-format 18`** and **`cmake-format 0.6.13`**.
 
 _\[Versions used by CI are also noted in _[_.clang-format_](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.clang-format)_ and _[_.cmake-format.py_](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.cmake-format.py)_\]_
 
@@ -40,7 +42,7 @@ But, if you _need_ to format code **manually**, you can use the script below:
 ```shell
 #!/usr/bin/bash
 BRANCH_NAME=$1
-CLANG_FORMAT_PATH=/usr/lib/llvm-15/bin
+CLANG_FORMAT_PATH=/usr/lib/llvm-18/bin
 TARGET_BRANCH="${2:-upstream/main}"
 echo "Checking $BRANCH_NAME against $TARGET_BRANCH"
 echo "Applying clang-format ..."
@@ -67,12 +69,14 @@ Here:
 - Second argument (optional) is the target branch to compare against (default: upstream/main).
 
 
+
 Examples:
 
 1. `bash avm-fix-style.sh research-erp`: Will format `research-erp` changes against `upstream/main`
 2. `bash avm-fix-style.sh 9dfe24c31b10d6b3295c51693878dd27115d51be` Will format `9dfe24c31b10d6b3295c51693878dd27115d51be` changes against `upstream/main`
 3. `bash avm-fix-style.sh 9dfe24c31b10d6b3295c51693878dd27115d51be upstream/research-erp` Will check changes of `9dfe24c31b10d6b3295c51693878dd27115d51be` against `upstream/research-erp`.
 4. `bash avm-fix-style.sh`, will check the HEAD changes against `upstream/main`.
+
 
 
 ## MR Check
@@ -82,13 +86,14 @@ This script performs the following check:
 * Executable file check: Fails if any of the non-script files in the MR have executable bit set.
 
 
+
 ## Download Test Data
 
 Testdata is downloaded as follows, and used in later stages for unit tests and example tests.
 
 ```shell
 export LIBAOM_TEST_DATA_PATH=/your/path/here
-cmake -B aom_testdata
+cmake -B aom_testdata -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 cmake --build aom_testdata --target testdata
 ```
 
@@ -107,14 +112,14 @@ To reproduce a particular compilation locally:
 For example, a log may have:
 
 ```shell
-CMake Flags:       -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1
+CMake Flags:       -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1
 Extra CMake Flags: -DAOM_TARGET_CPU=generic
 ```
 
 In that case, we set:
 
 ```shell
-CMAKE_FLAGS="-DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1"
+CMAKE_FLAGS="-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1"
 EXTRA_CMAKE_FLAGS="-DAOM_TARGET_CPU=generic"
 ```
 
@@ -131,14 +136,14 @@ cmake --build aom_build --target dist
 ```shell
 # Force doxygen warnings to be treated as errors.
 sed -i 's/WARN_AS_ERROR\s\+= NO/WARN_AS_ERROR        = YES/g'  libs.doxy_template
-cmake -B aom_docs_build -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
+cmake -B aom_docs_build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
 cmake --build aom_docs_build --target docs
 ```
 
 ## Build Examples
 
 ```shell
-cmake -B aom_example_build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0
+cmake -B aom_example_build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0
 cmake --build aom_example_build
 ```
 
@@ -152,6 +157,7 @@ In AVM CI, build stage uses 4 types of sanitizers:
 - `thread`
 
 
+
 Firstly, select the desired sanitizer:
 
 ```shell
@@ -161,10 +167,11 @@ AOM_SANITIZER_TYPE=address  # or other sanitizers above
 Then, build AVM using desired sanitizer:
 
 ```shell
-export PATH="/usr/lib/llvm-15/bin:${PATH}"
+export PATH="/usr/lib/llvm-18/bin:${PATH}"
 SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=${PWD}/.gitlab/SanitizerIgnores.txt"
 
-CMAKE_FLAGS="-DENABLE_CCACHE=1 -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++"
+CMAKE_FLAGS="-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_CCACHE=1"
+CMAKE_FLAGS="$CMAKE_FLAGS -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++"
 CMAKE_FLAGS="$CMAKE_FLAGS -DSANITIZE=${AOM_SANITIZER_TYPE}"
 CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_C_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
 CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_CXX_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
@@ -198,6 +205,7 @@ SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fa
 - **address sanitizer:**
 
 
+
 ```shell
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:detect_stack_use_after_return=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:max_uar_stack_size_log=17"
@@ -207,11 +215,13 @@ export ASAN_OPTIONS="${SANITIZER_OPTIONS}"
 - **memory sanitizer:**
 
 
+
 ```shell
 export MSAN_OPTIONS="${SANITIZER_OPTIONS}"`
 ```
 
 - **thread sanitizer:**
+
 
 
 ```shell
@@ -222,6 +232,7 @@ export $TSAN_OPTIONS
 ```
 
 - **undefined/integer sanitizer:**
+
 
 
 ```shell
@@ -283,6 +294,7 @@ This stage compares MD5 of the encoded results between:
 * Current Encode (last commit of the current MR)
 
 
+
 to ensure that an MR doesn't unintentionally change the encoding output.
 
 If there is a `STATS_CHANGED` keyword in any of the commit messages of the MR, then the script will assume that encoding output change is intentional, and will exit gracefully.
@@ -323,6 +335,7 @@ Static analysis is performed using the `scan-build` tool from LLVM , in `shallow
 * On the static analysis job webpage, click on `Browse` button under `Job Artifacts` on the right of the page.
 
 
+
 ![3wLv5FmGVywLHtw.png](uploads/fb7f93fc8247b7e5f56f435bdb0e2267/3wLv5FmGVywLHtw.png)
 
 * Next, follow through the links `output-deep` / `output-shallow` ---\> `<DATE+TIMESTAMP>` --\> `index.html` --\> `https://aomediacodec.gitlab.io/-/avm/-/jobs/.....`
@@ -331,14 +344,18 @@ Static analysis is performed using the `scan-build` tool from LLVM , in `shallow
   ![3zszZXCKpEWGtEA.png](uploads/0c074e221549549b9fbbb3b608e47011/3zszZXCKpEWGtEA.png)
 
 
+
 ### Reproducing locally
 
 Static analysis can be reproduced locally as follows:
 
 ```shell
 export ANALYZER_MODE=shallow # OR export ANALYZER_MODE=deep
-export PATH="/usr/lib/llvm-15/bin:${PATH}"
+export PATH="/usr/lib/llvm-18/bin:${PATH}"
 mkdir output-${ANALYZER_MODE}
-scan-build --exclude third_party -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $* cmake -B aom_build -DCMAKE_BUILD_TYPE=Debug
-scan-build --exclude third_party -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $* --status-bugs cmake --build aom_build
+scan_build() {
+  scan-build --exclude third_party --exclude _deps --exclude abseil-cpp --exclude benchmark --exclude cpuinfo --exclude eigen --exclude farmhash --exclude fft2d --exclude flatbuffers --exclude flatbuffers-flatc --exclude fp16  --exclude FP16 --exclude FXdiv --exclude psimd  --exclude ml_dtypes --exclude neon2sse  --exclude protobuf --exclude pthreadpool --exclude pthreadpool-source --exclude ruy --exclude xnnpack --exclude XNNPACK  --exclude googletest -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $*
+}
+scan_build cmake -B aom_build -GNinja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Debug
+scan_build --status-bugs cmake --build aom_build
 ```
