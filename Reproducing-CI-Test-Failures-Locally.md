@@ -143,12 +143,15 @@ cmake --build aom_example_build
 
 ## Build Unit Tests with Sanitizers
 
-In AVM CI, build stage uses 4 types of sanitizers:
+In AVM CI, build stage uses 5 types of sanitizers:
 
 - `address`
 - `undefined`
 - `integer`
 - `thread`
+- `memory`
+
+### Build with `address` / `undefined` / `integer` / `thread` Sanitizers:
 
 Firstly, select the desired sanitizer:
 
@@ -170,6 +173,47 @@ CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_CXX_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
 
 cmake -B "aom_build/$AOM_SANITIZER_TYPE" -DCMAKE_BUILD_TYPE=RelWithDebInfo $CMAKE_FLAGS
 cmake --build "aom_build/$AOM_SANITIZER_TYPE"
+```
+
+### Build with `memory` Sanitizer (Special):
+
+Memory sanitizer requires building some dependencies also with memory sanitizers; and also requires a C-only build (no assembly code).
+
+Here is a script to build with memory sanitizer:
+
+```shell
+# Assumes LLVM 18.1.8 is installed on the machine.
+VERSION_MAJOR=18
+VERSION="${VERSION_MAJOR}.1.8"
+export PATH="/usr/lib/llvm-${VERSION_MAJOR}/bin:${PATH}"
+
+# Build cxx and cxxabi with msan.
+if [[ ! -d llvm-project ]]; then
+  git clone --depth=1 --branch llvmorg-${VERSION}  https://github.com/llvm/llvm-project
+fi
+LLVM_MSAN_BUILD_DIR=${PWD}/llvm-project/msan_out
+rm -rf "${LLVM_MSAN_BUILD_DIR}"
+cmake -G Ninja -S llvm-project/runtimes -B "${LLVM_MSAN_BUILD_DIR}" \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi;libunwind" \
+        -DCMAKE_C_COMPILER=clang \
+        -DCMAKE_CXX_COMPILER=clang++ \
+        -DLLVM_USE_SANITIZER=MemoryWithOrigins \
+        -DLIBCXXABI_USE_LLVM_UNWINDER=OFF
+cmake --build "${LLVM_MSAN_BUILD_DIR}" --config Release -- cxx cxxabi unwind
+
+# Build AVM with msan.
+AVM_MSAN_BUILD_DIR=aom_build/memory
+rm -rf "${AVM_MSAN_BUILD_DIR}"
+MSAN_CFLAGS="-fsanitize=memory -fsanitize-memory-track-origins=2 -fno-omit-frame-pointer -g -O2 -I${LLVM_MSAN_BUILD_DIR}/include"
+MSAN_CXXFLAGS="${MSAN_CFLAGS} -I${LLVM_MSAN_BUILD_DIR}/include/c++/v1 -stdlib=libc++"
+MSAN_LD_FLAGS="${MSAN_CXXFLAGS} -L${LLVM_MSAN_BUILD_DIR}/lib -lc++abi"
+
+export CFLAGS="${MSAN_CFLAGS}"
+export CXXFLAGS="${MSAN_CXXFLAGS}"
+export LDFLAGS="${MSAN_LD_FLAGS}"
+cmake -B "${AVM_MSAN_BUILD_DIR}" -DAOM_TARGET_CPU=generic -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+cmake --build "${AVM_MSAN_BUILD_DIR}" -j64
 ```
 
 # Test Stage
@@ -194,7 +238,7 @@ SANITIZER_OPTIONS=handle_segv=1:handle_abort=1:handle_sigfpe=1:fast_unwind_on_fa
 
 (4) Set specific options for desired sanitizer:
 
-- **address sanitizer:**
+- **`address` sanitizer:**
 
 ```shell
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:detect_stack_use_after_return=1"
@@ -202,7 +246,7 @@ SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:max_uar_stack_size_log=17"
 export ASAN_OPTIONS="${SANITIZER_OPTIONS}"
 ```
 
-- **thread sanitizer:**
+- **`thread` sanitizer:**
 
 ```shell
 TSAN_OPTIONS="handle_sigfpe=1"
@@ -211,13 +255,19 @@ TSAN_OPTIONS="$TSAN_OPTIONS handle_abort=1"
 export $TSAN_OPTIONS
 ```
 
-- **undefined/integer sanitizer:**
+- **`undefined` / `integer` sanitizer:**
 
 ```shell
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:print_stacktrace=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:report_error_type=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:suppressions=.gitlab/UBSan.supp"
 export UBSAN_OPTIONS="${SANITIZER_OPTIONS}"
+```
+
+* **`memory` sanitizer:**
+
+```shell
+export LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:${AVM_MSAN_BUILD_DIR}/lib"
 ```
 
 (5) Set unit test filter: From gitlab CI log, find the unit test that failed / had sanitizer errors and set unit test filter to run that particular test.
