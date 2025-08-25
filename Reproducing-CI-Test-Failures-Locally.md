@@ -24,7 +24,7 @@ _\[The exact versions used currently by Gitlab CI are also noted below.\]_
 - doxygen 1.9.8
 - python 3.12.3
 - cmake-format 0.6.13
-- clang, clang-tools and clang-format 18.1.3
+- clang, clang-tools and clang-format 18.1.8
 - gcc and g++ 14.2.0
 
 # Check Stage
