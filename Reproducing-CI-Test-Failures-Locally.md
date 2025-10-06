@@ -381,3 +381,24 @@ scan_build() {
 scan_build cmake -B aom_build -GNinja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Debug
 scan_build --status-bugs cmake --build aom_build
 ```
+
+# Large tests from Nightly CI
+
+## Background
+
+AVM uses 2 types of CI jobs:
+
+1. CI that runs at every MR:  this only runs small tests that provide reasonable coverage but don't take too long to run. This is achieved by setting gtest filter to `-*Large*` 
+2. CI that runs nightly (tip-of-tree main branch): this runs all the unit tests, including the large tests.  If it's desired to test these locally, one can use the gtest filter `*Large*`.
+
+## Running Large Tests Locally in Parallel
+
+Assuming you have a machine with lots of cores, you can run large tests locally with sharding (parallel execution) as follows:
+
+```
+export GTEST_TOTAL_SHARDS=50  # parallel runs
+seq 0 $(( $GTEST_TOTAL_SHARDS - 1 )) | \
+xargs -n 1 -P 0 -I {} sh -c 'env GTEST_SHARD_INDEX={} ./test_libaom --gtest_filter=*Large* 2>&1 | tee /tmp/shard_{}.log'
+```
+
+Console log of each shard will be stored in: `/tmp/shard_*.log`
