@@ -10,7 +10,7 @@ Pls refer to this example commit that adds a command-line option: https://gitlab
 
 The CI pipeline runs automatically only if you are a 'Developer' member of the project. If you are NOT, pls ask someone who is a 'Developer' to run the pipeline for you from the 'pipelines' tab of your MR.
 
-### \[2\] Rebase your MR across https://gitlab.com/AOMediaCodec/avm/-/merge_requests/2765
+### \[3\] Rebase your MR across https://gitlab.com/AOMediaCodec/avm/-/merge_requests/2765
 
 https://gitlab.com/AOMediaCodec/avm/-/merge_requests/2765 contains two large-scale symbol and file renaming commits. To rebase your MR from an earlier commit on top of `main` head, if the traditional `git pull --rebase origin main` does not work for you, please follow the following instructions:
 
