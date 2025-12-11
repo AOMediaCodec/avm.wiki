@@ -86,12 +86,12 @@ This script performs the following check:
 Testdata is downloaded as follows, and used in later stages for unit tests and example tests.
 
 ```shell
-export LIBAOM_TEST_DATA_PATH=/your/path/here
-cmake -B aom_testdata -DCMAKE_POLICY_VERSION_MINIMUM=3.5
-cmake --build aom_testdata --target testdata
+export LIBAVM_TEST_DATA_PATH=/your/path/here
+cmake -B avm_testdata -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+cmake --build avm_testdata --target testdata
 ```
 
-This will take sometime depending on your internet connection. `aom_testdata` is <span dir="">\~</span>718MB.
+This will take sometime depending on your internet connection. `avm_testdata` is <span dir="">\~</span>718MB.
 
 # Build Stage
 
@@ -107,22 +107,22 @@ For example, a log may have:
 
 ```shell
 CMake Flags:       -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1
-Extra CMake Flags: -DAOM_TARGET_CPU=generic
+Extra CMake Flags: -DAVM_TARGET_CPU=generic
 ```
 
 In that case, we set:
 
 ```shell
 CMAKE_FLAGS="-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1"
-EXTRA_CMAKE_FLAGS="-DAOM_TARGET_CPU=generic"
+EXTRA_CMAKE_FLAGS="-DAVM_TARGET_CPU=generic"
 ```
 
 (2) Compile as follows:
 
 ```shell
-cmake -B aom_build -S . -DCMAKE_BUILD_TYPE=Release $CMAKE_FLAGS $EXTRA_CMAKE_FLAGS
-cmake --build aom_build -j 2
-cmake --build aom_build --target dist
+cmake -B avm_build -S . -DCMAKE_BUILD_TYPE=Release $CMAKE_FLAGS $EXTRA_CMAKE_FLAGS
+cmake --build avm_build -j 2
+cmake --build avm_build --target dist
 ```
 
 ## Build Documentation
@@ -130,15 +130,15 @@ cmake --build aom_build --target dist
 ```shell
 # Force doxygen warnings to be treated as errors.
 sed -i 's/WARN_AS_ERROR\s\+= NO/WARN_AS_ERROR        = YES/g'  libs.doxy_template
-cmake -B aom_docs_build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
-cmake --build aom_docs_build --target docs
+cmake -B avm_docs_build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
+cmake --build avm_docs_build --target docs
 ```
 
 ## Build Examples
 
 ```shell
-cmake -B aom_example_build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0
-cmake --build aom_example_build
+cmake -B avm_example_build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0
+cmake --build avm_example_build
 ```
 
 ## Build Unit Tests with Sanitizers
@@ -156,7 +156,7 @@ In AVM CI, build stage uses 5 types of sanitizers:
 Firstly, select the desired sanitizer:
 
 ```shell
-AOM_SANITIZER_TYPE=address  # or other sanitizers above
+AVM_SANITIZER_TYPE=address  # or other sanitizers above
 ```
 
 Then, build AVM using desired sanitizer:
@@ -167,12 +167,12 @@ SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=${PWD}/.gitlab/SanitizerIgnores.t
 
 CMAKE_FLAGS="-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_CCACHE=1"
 CMAKE_FLAGS="$CMAKE_FLAGS -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++"
-CMAKE_FLAGS="$CMAKE_FLAGS -DSANITIZE=${AOM_SANITIZER_TYPE}"
-CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_C_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
-CMAKE_FLAGS="$CMAKE_FLAGS -DAOM_EXTRA_CXX_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
+CMAKE_FLAGS="$CMAKE_FLAGS -DSANITIZE=${AVM_SANITIZER_TYPE}"
+CMAKE_FLAGS="$CMAKE_FLAGS -DAVM_EXTRA_C_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
+CMAKE_FLAGS="$CMAKE_FLAGS -DAVM_EXTRA_CXX_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
 
-cmake -B "aom_build/$AOM_SANITIZER_TYPE" -DCMAKE_BUILD_TYPE=RelWithDebInfo $CMAKE_FLAGS
-cmake --build "aom_build/$AOM_SANITIZER_TYPE"
+cmake -B "avm_build/$AVM_SANITIZER_TYPE" -DCMAKE_BUILD_TYPE=RelWithDebInfo $CMAKE_FLAGS
+cmake --build "avm_build/$AVM_SANITIZER_TYPE"
 ```
 
 ### Build with `memory` Sanitizer (Special):
@@ -203,7 +203,7 @@ cmake -G Ninja -S llvm-project/runtimes -B "${LLVM_MSAN_BUILD_DIR}" \
 cmake --build "${LLVM_MSAN_BUILD_DIR}" --config Release -- cxx cxxabi unwind
 
 # Build AVM with msan.
-AVM_MSAN_BUILD_DIR=aom_build/memory
+AVM_MSAN_BUILD_DIR=avm_build/memory
 rm -rf "${AVM_MSAN_BUILD_DIR}"
 MSAN_CFLAGS="-fsanitize=memory -fsanitize-memory-track-origins=2 -fno-omit-frame-pointer -g -O2 -I${LLVM_MSAN_BUILD_DIR}/include"
 MSAN_CXXFLAGS="${MSAN_CFLAGS} -I${LLVM_MSAN_BUILD_DIR}/include/c++/v1 -stdlib=libc++"
@@ -212,7 +212,7 @@ MSAN_LD_FLAGS="${MSAN_CXXFLAGS} -L${LLVM_MSAN_BUILD_DIR}/lib -lc++abi"
 export CFLAGS="${MSAN_CFLAGS}"
 export CXXFLAGS="${MSAN_CXXFLAGS}"
 export LDFLAGS="${MSAN_LD_FLAGS}"
-cmake -B "${AVM_MSAN_BUILD_DIR}" -DAOM_TARGET_CPU=generic -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+cmake -B "${AVM_MSAN_BUILD_DIR}" -DAVM_TARGET_CPU=generic -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 cmake --build "${AVM_MSAN_BUILD_DIR}" -j64
 ```
 
@@ -227,7 +227,7 @@ These tests run unit tests under different sanitizers, to check for any issues.
 (2) Set test data path if not set already:
 
 ```shell
-export LIBAOM_TEST_DATA_PATH=/your/path/here
+export LIBAVM_TEST_DATA_PATH=/your/path/here
 ```
 
 (3) Set common sanitizer options:
@@ -279,14 +279,14 @@ filter=<name_of_failing_unit_test>
 (6) Finally, run the unit tests under sanitizer as follows:
 
 ```shell
-./aom_build/${AOM_SANITIZER_TYPE}/test_libaom --gtest_filter="${filter}" 2> >(tee /tmp/sanitizer.log >&2)
+./avm_build/${AVM_SANITIZER_TYPE}/test_libavm --gtest_filter="${filter}" 2> >(tee /tmp/sanitizer.log >&2)
 ```
 
 The errors/warnings can be found in the `/tmp/sanitizer.log` file.
 
 ## Example Tests
 
-Unlike unit tests, this stage tests binaries (like `aomenc`, `aomdec` etc) directly with different command-line options.
+Unlike unit tests, this stage tests binaries (like `avmenc`, `avmdec` etc) directly with different command-line options.
 
 To reproduce:
 
@@ -297,8 +297,8 @@ To reproduce:
 (3) Run the tests as follows:
 
 ```shell
-cd aom_example_build`
-export LIBAOM_TEST_DATA_PATH=/your/path/here
+cd avm_example_build`
+export LIBAVM_TEST_DATA_PATH=/your/path/here
 
 for t in $(../test/examples.sh --list-tests); do
   sh ../test/examples.sh \
@@ -337,19 +337,19 @@ The clip is encoded in 3 configurations as noted below:
 **1. All-Intra:**
 
 ```shell
-${AOMENC} --debug --cpu-used=0 --passes=1 --end-usage=q --qp=210 --kf-min-dist=0 --kf-max-dist=0 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --enable-keyframe-filtering=0 --psnr --obu --limit=30 -o "${all-intra}.obu" Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "${all-intra}.psnr.log"
+${AVMENC} --debug --cpu-used=0 --passes=1 --end-usage=q --qp=210 --kf-min-dist=0 --kf-max-dist=0 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --enable-keyframe-filtering=0 --psnr --obu --limit=30 -o "${all-intra}.obu" Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "${all-intra}.psnr.log"
 ```
 
 **2. Random-Access:**
 
 ```shell
-${AOMENC} --debug --cpu-used=0 --passes=1 --lag-in-frames=19 --auto-alt-ref=1 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=65 --kf-max-dist=65 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=210 --enable-keyframe-filtering=0 --obu --limit=30 -o random-access.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "random-access.psnr.log"
+${AVMENC} --debug --cpu-used=0 --passes=1 --lag-in-frames=19 --auto-alt-ref=1 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=65 --kf-max-dist=65 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=210 --enable-keyframe-filtering=0 --obu --limit=30 -o random-access.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee "random-access.psnr.log"
 ```
 
 **3. Low-Delay:**
 
 ```shell
-${AOMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=9999 --kf-max-dist=9999 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=210 --subgop-config-str=ld --enable-keyframe-filtering=0 --obu --limit=${AOMENC_LIMIT} -o low-delay.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee low-delay.psnr.log"
+${AVMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=16 --max-gf-interval=16 --gf-min-pyr-height=4 --gf-max-pyr-height=4 --kf-min-dist=9999 --kf-max-dist=9999 --use-fixed-qp-offsets=1 --deltaq-mode=0 --enable-tpl-model=0 --end-usage=q --qp=210 --subgop-config-str=ld --enable-keyframe-filtering=0 --obu --limit=${AVMENC_LIMIT} -o low-delay.obu Vertical_Bayshore_270x480_2997.y4m 2>&1 | tee low-delay.psnr.log"
 ```
 
 ## Static Analysis
@@ -378,8 +378,8 @@ mkdir output-${ANALYZER_MODE}
 scan_build() {
   scan-build --exclude third_party --exclude _deps --exclude abseil-cpp --exclude benchmark --exclude cpuinfo --exclude eigen --exclude farmhash --exclude fft2d --exclude flatbuffers --exclude flatbuffers-flatc --exclude fp16  --exclude FP16 --exclude FXdiv --exclude psimd  --exclude ml_dtypes --exclude neon2sse  --exclude protobuf --exclude pthreadpool --exclude pthreadpool-source --exclude ruy --exclude xnnpack --exclude XNNPACK  --exclude googletest -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $*
 }
-scan_build cmake -B aom_build -GNinja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Debug
-scan_build --status-bugs cmake --build aom_build
+scan_build cmake -B avm_build -GNinja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Debug
+scan_build --status-bugs cmake --build avm_build
 ```
 
 # Large tests from Nightly CI
@@ -398,7 +398,7 @@ Assuming you have a machine with lots of cores, you can run large tests locally 
 ```
 export GTEST_TOTAL_SHARDS=50  # parallel runs
 seq 0 $(( $GTEST_TOTAL_SHARDS - 1 )) | \
-xargs -n 1 -P 0 -I {} sh -c 'env GTEST_SHARD_INDEX={} ./test_libaom --gtest_filter=*Large* 2>&1 | tee /tmp/shard_{}.log'
+xargs -n 1 -P 0 -I {} sh -c 'env GTEST_SHARD_INDEX={} ./test_libavm --gtest_filter=*Large* 2>&1 | tee /tmp/shard_{}.log'
 ```
 
 Console log of each shard will be stored in: `/tmp/shard_*.log`
