@@ -1,6 +1,6 @@
 [[_TOC_]]
 
-### \[1\] How can I add a command-line option for `aomenc`?
+### \[1\] How can I add a command-line option for `avmenc`?
 
 For any new command-line options, use the key-value API.
 
