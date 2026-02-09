@@ -1,3 +1,6 @@
+---
+title: Reproducing CI Test Failures Locally
+---
 Author(s): Vibhoothi, Urvang Joshi, Krishna Rapaka, Leo Zhao
 
 **Table of Content**
@@ -297,21 +300,15 @@ To reproduce:
 (3) Run the tests as follows:
 
 ```shell
-cd avm_example_build`
+cd avm_example_build
 export LIBAVM_TEST_DATA_PATH=/your/path/here
+TEST_NAME=failing_test_name_here
 
-for t in $(../test/examples.sh --list-tests); do
-  sh ../test/examples.sh \
-          --bin-path examples \
-          --verbose \
-          --show-program-output \
-          --filter "\b$t\b"
-  # Only the last return value counts. Need to break early.
-  if [ $? -ne 0 ]; then
-    echo "Failure running '${t}' example test, see log above for details!"
-    exit 1
-  fi
-done
+sh ../test/examples.sh \
+        --bin-path examples \
+        --verbose \
+        --show-program-output \
+        --filter "\b${TEST_NAME}\b"
 ```
 
 ## Encoding Comparison
@@ -388,8 +385,8 @@ scan_build --status-bugs cmake --build avm_build
 
 AVM uses 2 types of CI jobs:
 
-1. CI that runs at every MR:  this only runs small tests that provide reasonable coverage but don't take too long to run. This is achieved by setting gtest filter to `-*Large*` 
-2. CI that runs nightly (tip-of-tree main branch): this runs all the unit tests, including the large tests.  If it's desired to test these locally, one can use the gtest filter `*Large*`.
+1. CI that runs at every MR: this only runs small tests that provide reasonable coverage but don't take too long to run. This is achieved by setting gtest filter to `-*Large*`
+2. CI that runs nightly (tip-of-tree main branch): this runs all the unit tests, including the large tests. If it's desired to test these locally, one can use the gtest filter `*Large*`.
 
 ## Running Large Tests Locally in Parallel
 
