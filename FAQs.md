@@ -1,21 +1,23 @@
-[[_TOC_]]
+- [\[1\] How can I add a command-line option for `avmenc`?](#1-how-can-i-add-a-command-line-option-for-avmenc)
+- [\[2\] Why is the CI Pipeline for my PR stuck / not running?](#2-why-is-the-ci-pipeline-for-my-mr-stuck--not-running)
+- [\[3\] Rebase your PR across https://github.com/AOMediaCodec/avm/pull/4255](#3-rebase-your-mr-across-httpsgithubcomaomediacodecavmpull4255)
 
 ### \[1\] How can I add a command-line option for `avmenc`?
 
 For any new command-line options, use the key-value API.
 
-Pls refer to this example commit that adds a command-line option: https://gitlab.com/AOMediaCodec/avm/-/commit/02141605b23b47d21a3700197fb6fc7d7bfa3fd1
+Pls refer to this example commit that adds a command-line option: https://github.com/AOMediaCodec/avm/commit/02141605b23b47d21a3700197fb6fc7d7bfa3fd1
 
-### \[2\] Why is the CI Pipeline for my MR stuck / not running?
+### \[2\] Why is the CI Pipeline for my PR stuck / not running?
 
-The CI pipeline runs automatically only if you are a 'Developer' member of the project. If you are NOT, pls ask someone who is a 'Developer' to run the pipeline for you from the 'pipelines' tab of your MR.
+The CI pipeline runs automatically only if you are a 'Developer' member of the project. If you are NOT, pls ask someone who is a 'Developer' to run the pipeline for you from the 'pipelines' tab of your PR.
 
-### \[3\] Rebase your MR across https://gitlab.com/AOMediaCodec/avm/-/merge_requests/2765
+### \[3\] Rebase your PR across https://github.com/AOMediaCodec/avm/pull/4255
 
-https://gitlab.com/AOMediaCodec/avm/-/merge_requests/2765 contains two large-scale symbol and file renaming commits. To rebase your MR from an earlier commit on top of `main` head, if the traditional `git pull --rebase origin main` does not work for you, please follow the following instructions:
+https://github.com/AOMediaCodec/avm/pull/4255 contains two large-scale symbol and file renaming commits. To rebase your PR from an earlier commit on top of `main` head, if the traditional `git pull --rebase origin main` does not work for you, please follow the following instructions:
 
 1. Make a back-up copy of your local clone containing your changes just in case.
-2. Update the `main` branch of your fork on Gitlab. Then, from your local clone of your fork:
+2. Update the `main` branch of your fork on GitHub. Then, from your local clone of your fork:
 3. `git checkout your_branch`
 4. `git fetch origin main`
 5. `git rebase cfc55bb5306e9034bc361300d293a06c34c65367` to rebase your branch onto the commit right before the large renaming commits from the `main` branch
@@ -176,10 +178,10 @@ rm tools/convexhull_framework/ctc_result/AV2-CTC-v9.0.0/RDResults_avm_av2_STILL_
 
 8. `git reset dabab256305075d45d721c262667ad305ccafad2` to point to the last of the large renaming commits from the `main` branch, avoiding any complex rebasing and conflict merging
 9. `git diff` must only contain your up-to-date changes
-10. Test your changes as usual, but remember that `aomenc` is `avmenc` now, use `LIBAVM_TEST_DATA_PATH` etc. (refer to the up-to-date [testing instructions](https://gitlab.com/AOMediaCodec/avm#testing))
+10. Test your changes as usual, but remember that `aomenc` is `avmenc` now, use `LIBAVM_TEST_DATA_PATH` etc. (refer to the up-to-date [testing instructions](https://github.com/AOMediaCodec/avm#testing))
 11. `git add -A`
 12. `git commit -a -m "Your commit message"` (this is your new squashed commit that should only contain your up-to-date changes)
 13. `git pull --rebase origin main` to rebase on top of `main` (resolve conflicts as usual)
-14. `git push -f origin your_branch` to force-update your MR
+14. `git push -f origin your_branch` to force-update your PR
 
 Feel free to open an issue if you encounter any problem.
