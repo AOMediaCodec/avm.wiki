@@ -5,19 +5,45 @@ Author(s): Vibhoothi, Urvang Joshi, Krishna Rapaka, Leo Zhao
 
 **Table of Content**
 
-[[_TOC_]]
+<!-- TOC start (generated with https://github.com/derlin/bitdowntoc) -->
+
+- [Introduction](#introduction)
+- [Prerequisites](#prerequisites)
+- [Check Stage](#check-stage)
+      + [Style check](#style-check)
+   * [PR Check](#pr-check)
+   * [Download Test Data](#download-test-data)
+- [Build Stage](#build-stage)
+   * [Build AVM in Various Configurations](#build-avm-in-various-configurations)
+   * [Build Documentation](#build-documentation)
+   * [Build Examples](#build-examples)
+   * [Build Unit Tests with Sanitizers](#build-unit-tests-with-sanitizers)
+      + [Build with `address` / `undefined` / `integer` / `thread` Sanitizers:](#build-with-address--undefined--integer--thread-sanitizers)
+      + [Build with `memory` Sanitizer (Special):](#build-with-memory-sanitizer-special)
+- [Test Stage](#test-stage)
+   * [Run Unit Tests with Sanitizers](#run-unit-tests-with-sanitizers)
+   * [Example Tests](#example-tests)
+   * [Encoding Comparison](#encoding-comparison)
+   * [Static Analysis](#static-analysis)
+      + [Viewing Static Analysis Report from GitHub CI](#viewing-static-analysis-report-from-github-ci)
+      + [Reproducing locally](#reproducing-locally)
+- [Large tests from Nightly CI](#large-tests-from-nightly-ci)
+   * [Background](#background)
+   * [Running Large Tests Locally in Parallel](#running-large-tests-locally-in-parallel)
+
+<!-- TOC end -->
 
 # Introduction
 
-This wiki page explains how to reproduce failures seen on [AVM Gitlab CI](https://gitlab.com/AOMediaCodec/avm/-/pipelines) locally.
+This wiki page explains how to reproduce failures seen on [AVM GitHub CI](https://github.com/AOMediaCodec/avm/actions) locally.
 
-Note that this wiki is intended as a guide, but [.gitlab-ci.yml](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.gitlab-ci.yml) should always be considered the source of truth.
+Note that this wiki is intended as a guide, but [GitHub workflows](https://github.com/AOMediaCodec/avm/tree/main/.github/workflows) should always be considered the source of truth.
 
 # Prerequisites
 
 The following tools are required:
 
-_\[The exact versions used currently by Gitlab CI are also noted below.\]_
+_\[The exact versions used currently by GitHub CI are also noted below.\]_
 
 - cmake 4.0.3
 - git 2.43.0
@@ -34,11 +60,11 @@ _\[The exact versions used currently by Gitlab CI are also noted below.\]_
 
 ### Style check
 
-This script checks the code style of files included in an MR using **`clang-format 18`** and **`cmake-format 0.6.13`**.
+This script checks the code style of files included in an PR using **`clang-format 18`** and **`cmake-format 0.6.13`**.
 
-_\[Versions used by CI are also noted in _[_.clang-format_](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.clang-format)_ and _[_.cmake-format.py_](https://gitlab.com/AOMediaCodec/avm/-/blob/main/.cmake-format.py)_\]_
+_\[Versions used by CI are also noted in _[_.clang-format_](https://github.com/AOMediaCodec/avm/blob/main/.clang-format)_ and _[_.cmake-format.py_](https://github.com/AOMediaCodec/avm/blob/main/.cmake-format.py)_\]_
 
-Ideally, you should **automate the code-formatting** using a [pre-commit workflow](https://gitlab.com/AOMediaCodec/avm/-/blob/main/README.md#coding-style).
+Ideally, you should **automate the code-formatting** using a [pre-commit workflow](https://github.com/AOMediaCodec/avm/blob/main/README.md#coding-style).
 
 But, if you _need_ to format code **manually**, you can use the script below:
 
@@ -49,7 +75,7 @@ CLANG_FORMAT_PATH=/usr/lib/llvm-18/bin
 TARGET_BRANCH="${2:-upstream/main}"
 echo "Checking $BRANCH_NAME against $TARGET_BRANCH"
 echo "Applying clang-format ..."
-for file in $(git diff --diff-filter=ACMR --name-only $BRANCH_NAME $TARGET_BRANCH -- "*.[hc]pp" "*.cc" "*.[ch]") ; do
+for file in $(git diff --diff-filter=ACPR --name-only $BRANCH_NAME $TARGET_BRANCH -- "*.[hc]pp" "*.cc" "*.[ch]") ; do
     ${CLANG_FORMAT_PATH}/clang-format -i --style=file ${file}
     git add ${file}
     echo "Formatted file: $file"
@@ -58,7 +84,7 @@ echo "Done."
 
 CMAKE_FORMAT_PATH=/usr/bin/
 echo "Applying cmake-format ..."
-for file in $(git diff --diff-filter=ACMR --name-only $BRANCH_NAME $TARGET_BRANCH -- '*.cmake' CMakeLists.txt) ; do
+for file in $(git diff --diff-filter=ACPR --name-only $BRANCH_NAME $TARGET_BRANCH -- '*.cmake' CMakeLists.txt) ; do
     ${CMAKE_FORMAT_PATH}/cmake-format -i ${file}
     git add ${file}
     echo "Formatted file: $file"
@@ -78,11 +104,11 @@ Examples:
 3. `bash avm-fix-style.sh 9dfe24c31b10d6b3295c51693878dd27115d51be upstream/research-erp` Will check changes of `9dfe24c31b10d6b3295c51693878dd27115d51be` against `upstream/research-erp`.
 4. `bash avm-fix-style.sh`, will check the HEAD changes against `upstream/main`.
 
-## MR Check
+## PR Check
 
 This script performs the following check:
 
-* Executable file check: Fails if any of the non-script files in the MR have executable bit set.
+* Executable file check: Fails if any of the non-script files in the PR have executable bit set.
 
 ## Download Test Data
 
@@ -273,7 +299,7 @@ export UBSAN_OPTIONS="${SANITIZER_OPTIONS}"
 export LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:${AVM_MSAN_BUILD_DIR}/lib"
 ```
 
-(5) Set unit test filter: From gitlab CI log, find the unit test that failed / had sanitizer errors and set unit test filter to run that particular test.
+(5) Set unit test filter: From GitHub CI log, find the unit test that failed / had sanitizer errors and set unit test filter to run that particular test.
 
 ```shell
 filter=<name_of_failing_unit_test>
@@ -315,17 +341,17 @@ sh ../test/examples.sh \
 
 This stage compares MD5 of the encoded results between:
 
-* Previous Encode (base commit of the MR) and
-* Current Encode (last commit of the current MR)
+* Previous Encode (base commit of the PR) and
+* Current Encode (last commit of the current PR)
 
-to ensure that an MR doesn't unintentionally change the encoding output.
+to ensure that an PR doesn't unintentionally change the encoding output.
 
-If there is a `STATS_CHANGED` keyword in any of the commit messages of the MR, then the script will assume that encoding output change is intentional, and will exit gracefully.
+If there is a `STATS_CHANGED` keyword in any of the commit messages of the PR, then the script will assume that encoding output change is intentional, and will exit gracefully.
 
 The previous and current encodes are performed on the clip `Vertical_Bayshore_270x480_2997.y4m`, which can be downloaded as below:
 
 ```shell
-curl -s -S -f -O https://gitlab.com/AOMediaCodec/aom-testing/-/raw/master/test-files/Vertical_Bayshore_270x480_2997.xz
+curl -s -S -f -O https://github.com/AOMediaCodec/aom-testing/raw/master/test-files/Vertical_Bayshore_270x480_2997.xz
 unxz Vertical_Bayshore_270x480_2997.y4m
 ```
 
@@ -353,7 +379,7 @@ ${AVMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=1
 
 Static analysis is performed using the `scan-build` tool from LLVM , in `shallow` and `deep` modes.
 
-### Viewing Static Analysis Report from Gitlab CI
+### Viewing Static Analysis Report from GitHub CI
 
 * On the static analysis job webpage, click on `Browse` button under `Job Artifacts` on the right of the page.
 
@@ -385,7 +411,7 @@ scan_build --status-bugs cmake --build avm_build
 
 AVM uses 2 types of CI jobs:
 
-1. CI that runs at every MR: this only runs small tests that provide reasonable coverage but don't take too long to run. This is achieved by setting gtest filter to `-*Large*`
+1. CI that runs at every PR: this only runs small tests that provide reasonable coverage but don't take too long to run. This is achieved by setting gtest filter to `-*Large*`
 2. CI that runs nightly (tip-of-tree main branch): this runs all the unit tests, including the large tests. If it's desired to test these locally, one can use the gtest filter `*Large*`.
 
 ## Running Large Tests Locally in Parallel
