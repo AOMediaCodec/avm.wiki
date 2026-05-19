@@ -5,8 +5,7 @@ This page details typical Git-based software development workflow for Pull Reque
 Git is a [free and open source](http://book.git-scm.com/about/free-and-open-source) distributed version control system designed to handle everything from small to very large projects with speed and efficiency. There are plenty of free online resources available to get familiar with Git such as
 
 1. [The Git Community Book](http://book.git-scm.com/), [Getting-Started-First-Time-Git-Setup](https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup)
-2. [The GitLab help](https://docs.gitlab.com/)
-3. [The Github help](https://docs.github.com/en)
+2. [The Github help](https://docs.github.com/en)
 
 Specifically, the project will use the [project forking workflow](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks).
 
@@ -16,7 +15,7 @@ Specifically, the project will use the [project forking workflow](https://docs.g
 
 A GitHub account can be registered @ https://github.com/signup. It is recommended to register using your company email address to aid in quick verification. 
 
-The official project repository is located at @[ ](https://github.com/AOMediaCodec/avm).
+The official project repository is located at @ https://github.com/AOMediaCodec/avm.
 
 The repository has open read access for every user and restricted access to make software changes or raise pull requests. For questions related to repository access and/or [permission levels](https://docs.github.com/en/get-started/learning-about-github/access-permissions-on-github) please contact the software coordinators or codec working group chairs.
 
