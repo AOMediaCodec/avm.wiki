@@ -25,7 +25,6 @@ Author(s): Vibhoothi, Urvang Joshi, Krishna Rapaka, Leo Zhao
    * [Example Tests](#example-tests)
    * [Encoding Comparison](#encoding-comparison)
    * [Static Analysis](#static-analysis)
-      + [Viewing Static Analysis Report from GitHub CI](#viewing-static-analysis-report-from-github-ci)
       + [Reproducing locally](#reproducing-locally)
 - [Large tests from Nightly CI](#large-tests-from-nightly-ci)
    * [Background](#background)
@@ -378,17 +377,6 @@ ${AVMENC}  --debug --cpu-used=0 --passes=1 --lag-in-frames=0 --min-gf-interval=1
 ## Static Analysis
 
 Static analysis is performed using the `scan-build` tool from LLVM , in `shallow` and `deep` modes.
-
-### Viewing Static Analysis Report from GitHub CI
-
-* On the static analysis job webpage, click on `Browse` button under `Job Artifacts` on the right of the page.
-
-![3wLv5FmGVywLHtw.png](uploads/fb7f93fc8247b7e5f56f435bdb0e2267/3wLv5FmGVywLHtw.png)
-
-* Next, follow through the links `output-deep` / `output-shallow` ---\> `<DATE+TIMESTAMP>` --\> `index.html` --\> `https://aomediacodec.gitlab.io/-/avm/-/jobs/.....`
-* Click on `View Report` for each reported error to view the details.
-
-  ![3zszZXCKpEWGtEA.png](uploads/0c074e221549549b9fbbb3b608e47011/3zszZXCKpEWGtEA.png)
 
 ### Reproducing locally
 
