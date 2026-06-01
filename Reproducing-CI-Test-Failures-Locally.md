@@ -115,7 +115,7 @@ Testdata is downloaded as follows, and used in later stages for unit tests and e
 
 ```shell
 export LIBAVM_TEST_DATA_PATH=/your/path/here
-cmake -B avm_testdata -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+cmake -B avm_testdata
 cmake --build avm_testdata --target testdata
 ```
 
@@ -134,14 +134,14 @@ To reproduce a particular compilation locally:
 For example, a log may have:
 
 ```shell
-CMake Flags:       -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1
+CMake Flags:       -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1
 Extra CMake Flags: -DAVM_TARGET_CPU=generic
 ```
 
 In that case, we set:
 
 ```shell
-CMAKE_FLAGS="-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1"
+CMAKE_FLAGS="-DENABLE_CCACHE=1 -DENABLE_WERROR=1 -DENABLE_DOCS=0 -DCONFIG_INSPECTION=1 -DCONFIG_ACCOUNTING=1"
 EXTRA_CMAKE_FLAGS="-DAVM_TARGET_CPU=generic"
 ```
 
@@ -158,14 +158,14 @@ cmake --build avm_build --target dist
 ```shell
 # Force doxygen warnings to be treated as errors.
 sed -i 's/WARN_AS_ERROR\s\+= NO/WARN_AS_ERROR        = YES/g'  libs.doxy_template
-cmake -B avm_docs_build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
+cmake -B avm_docs_build -DENABLE_DOCS=1 -DENABLE_EXAMPLES=0 -DBUILD_SHARED_LIBS=0 -DCMAKE_BUILD_TYPE=Debug
 cmake --build avm_docs_build --target docs
 ```
 
 ## Build Examples
 
 ```shell
-cmake -B avm_example_build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0
+cmake -B avm_example_build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_EXAMPLES=1 -DBUILD_SHARED_LIBS=0
 cmake --build avm_example_build
 ```
 
@@ -193,7 +193,7 @@ Then, build AVM using desired sanitizer:
 export PATH="/usr/lib/llvm-18/bin:${PATH}"
 SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=${PWD}/.gitlab/SanitizerIgnores.txt"
 
-CMAKE_FLAGS="-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_CCACHE=1"
+CMAKE_FLAGS="-DENABLE_CCACHE=1"
 CMAKE_FLAGS="$CMAKE_FLAGS -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++"
 CMAKE_FLAGS="$CMAKE_FLAGS -DSANITIZE=${AVM_SANITIZER_TYPE}"
 CMAKE_FLAGS="$CMAKE_FLAGS -DAVM_EXTRA_C_FLAGS=${SANITIZER_BLACKLIST_FLAG}"
@@ -389,7 +389,7 @@ mkdir output-${ANALYZER_MODE}
 scan_build() {
   scan-build --exclude third_party --exclude _deps --exclude abseil-cpp --exclude benchmark --exclude cpuinfo --exclude eigen --exclude farmhash --exclude fft2d --exclude flatbuffers --exclude flatbuffers-flatc --exclude fp16  --exclude FP16 --exclude FXdiv --exclude psimd  --exclude ml_dtypes --exclude neon2sse  --exclude protobuf --exclude pthreadpool --exclude pthreadpool-source --exclude ruy --exclude xnnpack --exclude XNNPACK  --exclude googletest -o output-${ANALYZER_MODE} -analyzer-config mode=${ANALYZER_MODE} $*
 }
-scan_build cmake -B avm_build -GNinja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Debug
+scan_build cmake -B avm_build -GNinja -DCMAKE_BUILD_TYPE=Debug
 scan_build --status-bugs cmake --build avm_build
 ```
 
