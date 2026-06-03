@@ -191,7 +191,7 @@ Then, build AVM using desired sanitizer:
 
 ```shell
 export PATH="/usr/lib/llvm-18/bin:${PATH}"
-SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=${PWD}/.gitlab/SanitizerIgnores.txt"
+SANITIZER_BLACKLIST_FLAG="-fsanitize-blacklist=${PWD}/.github/SanitizerIgnores.txt"
 
 CMAKE_FLAGS="-DENABLE_CCACHE=1"
 CMAKE_FLAGS="$CMAKE_FLAGS -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++"
@@ -288,7 +288,7 @@ export $TSAN_OPTIONS
 ```shell
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:print_stacktrace=1"
 SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:report_error_type=1"
-SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:suppressions=.gitlab/UBSan.supp"
+SANITIZER_OPTIONS="${SANITIZER_OPTIONS}:suppressions=.github/UBSan.supp"
 export UBSAN_OPTIONS="${SANITIZER_OPTIONS}"
 ```
 
