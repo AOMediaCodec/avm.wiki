@@ -1,5 +1,5 @@
 ---
-title: Reproducing CI Test Failures Locally
+Reproducing CI Test Failures Locally
 ---
 Author(s): Vibhoothi, Urvang Joshi, Krishna Rapaka, Leo Zhao
 
@@ -29,6 +29,7 @@ Author(s): Vibhoothi, Urvang Joshi, Krishna Rapaka, Leo Zhao
 - [Large tests from Nightly CI](#large-tests-from-nightly-ci)
    * [Background](#background)
    * [Running Large Tests Locally in Parallel](#running-large-tests-locally-in-parallel)
+- [Finding Failing Tests](#finding-failing-tests)
 
 <!-- TOC end -->
 
@@ -304,6 +305,8 @@ export LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:${AVM_MSAN_BUILD_DIR}/lib"
 filter=<name_of_failing_unit_test>
 ```
 
+You can find the failing tests from Github actions following steps [here](#finding-failing-tests).
+
 (6) Finally, run the unit tests under sanitizer as follows:
 
 ```shell
@@ -413,3 +416,13 @@ xargs -n 1 -P 0 -I {} sh -c 'env GTEST_SHARD_INDEX={} ./test_libavm --gtest_filt
 ```
 
 Console log of each shard will be stored in: `/tmp/shard_*.log`
+
+# Finding Failing Tests
+Github actions run unit tests using multiple shards in parallel to speed up execution.
+So, logs shown on the Github checks are intermingled.
+
+Exact failing test(s) can be found by downloading the logs as follows:
+- Go to the failing job (e.g. "Linux sanitizer test (address)")
+- Click on "Upload logs" stage to expand logs of that stage.
+- Click on the "Artifact download URL" seen at this page
+- Log of each shard is stored in a separate file. Shards with test failures will be named `*.failure.log`.  Open these files to find the failing tests.
