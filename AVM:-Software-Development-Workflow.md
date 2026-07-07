@@ -32,12 +32,24 @@ https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/workin
 Clone the forked repository locally:
 
 ```bash
+git clone git@github.com:[namespace]/avm.git
+```
+
+OR
+
+```bash
 git clone https://github.com/[namespace]/avm.git
 ```
 
 * This will automatically create a remote called ‘origin’ pointing to your fork
 
 Add remote called ‘**upstream’**, pointing to the **official repository**:
+
+```bash
+git remote add upstream git@github.com:AOMediaCodec/avm.git
+```
+
+OR
 
 ```bash
 git remote add upstream https://github.com/AOMediaCodec/avm.git
